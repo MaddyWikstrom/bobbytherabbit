@@ -165,6 +165,11 @@
   function develop(shot, o) {
     const img = $('img', shot);
     if (!img) return;
+    if (img.dataset.src) {
+      if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+      img.src = img.dataset.src;
+      img.removeAttribute('data-src'); img.removeAttribute('data-srcset');
+    }
     if (still) { shot.classList.add('done'); return; }
     let t0 = 0, drawn = false, loaded = img.complete && img.naturalWidth > 0, gone = false;
     const finish = () => {
@@ -192,7 +197,10 @@
     tiny.src = sized(o.url, 120);
   }
 
-  const shotHtml = (url, sizes, alt) => `<span class="shot" data-src="${esc(url)}"><img src="${esc(sized(url, 720))}" srcset="${srcset(url, [360, 480, 720, 960, 1280])}" sizes="${sizes}" alt="${esc(alt || '')}" loading="lazy" decoding="async" crossorigin="anonymous"></span>`;
+  // The photo's address sits in data- attributes and develop() starts the download when the shot nears the
+  // screen. It can't be left to loading="lazy": the photo is fully clipped away until it resolves, and
+  // browsers never lazy-load an image with no visible area, so a first-time visitor would never get it.
+  const shotHtml = (url, sizes, alt) => `<span class="shot" data-src="${esc(url)}"><img data-src="${esc(sized(url, 720))}" data-srcset="${srcset(url, [360, 480, 720, 960, 1280])}" sizes="${sizes}" alt="${esc(alt || '')}" decoding="async" crossorigin="anonymous"></span>`;
 
   // Photos start resolving as they come into view, a beat apart so a row doesn't pop all at once.
   function wireShots(root) {
