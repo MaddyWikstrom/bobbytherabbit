@@ -57,6 +57,8 @@ body:not([data-page=home]):not([data-page=about])::before{content:"";position:fi
 .nav .bag:hover{background:#fff}
 .bag b{font:700 12px/1 var(--mono);background:var(--ink);color:#fff;min-width:22px;height:22px;border-radius:11px;display:inline-grid;place-items:center;padding:0 6px}
 
+@media (max-width:1180px){.nav .links{gap:14px;font-size:14px}}
+
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:60px;padding:0 30px;border:0;border-radius:999px;background:var(--accent);color:var(--ink);font:800 19px/1 var(--display);letter-spacing:-.01em;transition:background .2s,transform .3s var(--ease)}
 .btn:hover{background:#fff}
@@ -271,6 +273,32 @@ details.desc[open] summary::after{content:"−"}
 .copy{height:42px;padding:0 20px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:700 13px/1 var(--mono);transition:background .2s}
 .copy:hover{background:var(--bg)}
 
+/* ---------- Bobbyz Wrld (the game) ---------- */
+.game{padding:132px var(--pad) 130px}
+.game-title{font:800 clamp(56px,13.6vw,250px)/.8 var(--display);letter-spacing:-.05em;text-transform:lowercase;white-space:nowrap}
+.game-title .tm{font-size:.17em;font-weight:700;letter-spacing:0;vertical-align:top;position:relative;top:.55em;margin-left:.12em;color:var(--accent)}
+.status{display:flex;align-items:center;gap:12px;margin-top:30px;font:700 clamp(18px,1.7vw,24px)/1.2 var(--display);letter-spacing:-.015em}
+.status::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.game-body{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:5vw;align-items:start;margin-top:64px}
+.pair{display:grid;grid-template-columns:1.06fr 1fr;gap:2.4vw;align-items:end}
+.pair figure{margin:0}
+.pair img{width:100%;height:auto;transform-origin:50% 100%;transition:transform .5s var(--ease)}
+.pair figure:hover img{transform:translateY(-10px) rotate(-2deg)}
+.pair figure:nth-child(2):hover img{transform:translateY(-10px) rotate(2deg)}
+.pair figcaption{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font:700 13px/1 var(--mono);color:var(--accent)}
+.pair figcaption{display:flex;justify-content:space-between;align-items:center}
+.pair .deg{color:#fff;opacity:.8}
+/* game Bobby: the real game model, drawn live; drag sideways to turn him */
+.spin canvas{display:block;width:100%;aspect-ratio:1/1.04;cursor:grab;touch-action:pan-y;outline-offset:6px}
+.spin.turning canvas{cursor:grabbing}
+.spin.ready img{display:none}
+.game-copy p{max-width:58ch;margin-bottom:20px;font-size:19px;line-height:1.55;opacity:.92}
+.game-copy p:first-child{font:700 clamp(21px,1.95vw,30px)/1.2 var(--display);letter-spacing:-.02em;opacity:1;margin-bottom:26px}
+.follow{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 28px;margin-top:36px;font:800 20px/1 var(--display)}
+.follow span{font:700 13px/1 var(--mono);opacity:.75}
+.follow a{border-bottom:3px solid var(--accent);padding-bottom:5px;transition:color .2s}
+.follow a:hover{color:var(--accent)}
+
 /* ---------- footer ---------- */
 footer{position:relative;z-index:3;background:var(--ink);padding:64px var(--pad) 0;overflow:hidden}
 .foot-top{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:clamp(40px,7vw,120px);align-items:start;font:700 18px/1.5 var(--display)}
@@ -307,6 +335,9 @@ footer{position:relative;z-index:3;background:var(--ink);padding:64px var(--pad)
   .c-stand{width:27vw;right:3vw}
   .c-hat{width:62vw;right:auto;left:2vw}
   .c-back{display:none}
+  .game{padding-top:100px}
+  .game-title{font-size:15vw}
+  .game-body{grid-template-columns:1fr;margin-top:44px;gap:40px}
   .who{grid-template-columns:1fr;padding-top:104px}
   .who-bob{position:static;height:70vh;order:-1}
   .bio{grid-template-columns:1fr;gap:8px}

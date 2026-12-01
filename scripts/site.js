@@ -547,6 +547,135 @@
       setTimeout(() => { b.textContent = 'Copy'; }, 1600);
     }).catch(() => {});
   });
+  // Bobbyz Wrld: the game's own Bobby model (a small .glb exported from Unreal), drawn live with WebGL
+  // so he can be turned all the way round. Flat colours and hard facets, like the game. If anything
+  // fails (no WebGL, file missing) the still picture stays.
+  async function spinPage() {
+    const fig = $('.spin');
+    if (!fig || !fig.dataset.model) return;
+    const still0 = $('img', fig);
+    try {
+      const buf = await (await fetch(fig.dataset.model)).arrayBuffer();
+      const dv = new DataView(buf);
+      if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('not a glb');
+      let off = 12, json = null, bin = null;
+      while (off < buf.byteLength) {
+        const len = dv.getUint32(off, true), type = dv.getUint32(off + 4, true);
+        if (type === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, off + 8, len)));
+        else if (type === 0x004E4942) bin = buf.slice(off + 8, off + 8 + len);
+        off += 8 + len;
+      }
+      const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+      const TYPE = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+      const read = (k) => {
+        const a = json.accessors[k], v = json.bufferViews[a.bufferView], T = TYPE[a.componentType];
+        const o = (v.byteOffset || 0) + (a.byteOffset || 0), n = a.count * SIZE[a.type];
+        return new T(bin.slice(o, o + n * T.BYTES_PER_ELEMENT));
+      };
+      // one buffer for every part: position (3) + colour (3) per vertex
+      const verts = [], index = [], lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+      json.meshes.forEach((mesh) => mesh.primitives.forEach((pr) => {
+        const pos = read(pr.attributes.POSITION), base = verts.length / 6;
+        const mat = json.materials[pr.material] || {}, col = (mat.pbrMetallicRoughness || {}).baseColorFactor || [0.8, 0.8, 0.8, 1];
+        for (let k = 0; k < pos.length; k += 3) {
+          verts.push(pos[k], pos[k + 1], pos[k + 2], col[0], col[1], col[2]);
+          for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], pos[k + a]); hi[a] = Math.max(hi[a], pos[k + a]); }
+        }
+        const ix = pr.indices != null ? read(pr.indices) : Array.from({ length: pos.length / 3 }, (_, k) => k);
+        for (let k = 0; k < ix.length; k++) index.push(base + ix[k]);
+      }));
+      if (!index.length || verts.length / 6 > 65535) throw new Error('unexpected model');
+      const centre = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+      const radius = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2;
+
+      const cv = document.createElement('canvas');
+      const gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
+      if (!gl || !gl.getExtension('OES_standard_derivatives')) throw new Error('no webgl');
+      const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+      const prog = gl.createProgram();
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, `attribute vec3 p;attribute vec3 c;uniform vec3 mid;uniform float yaw,tilt,asp,dist,f;varying vec3 v;varying vec3 col;
+        void main(){vec3 q=p-mid;float cy=cos(yaw),sy=sin(yaw);q=vec3(q.x*cy+q.z*sy,q.y,-q.x*sy+q.z*cy);
+          float ct=cos(tilt),st=sin(tilt);q=vec3(q.x,q.y*ct-q.z*st,q.y*st+q.z*ct);v=q;col=c;
+          float z=dist-q.z,n=dist*.3,fa=dist*2.;gl_Position=vec4(q.x*f/asp,q.y*f,(fa+n)/(fa-n)*z-2.*fa*n/(fa-n),z);}`));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `#extension GL_OES_standard_derivatives : enable
+        precision highp float;varying vec3 v;varying vec3 col;
+        void main(){vec3 n=normalize(cross(dFdx(v),dFdy(v)));
+          float key=max(dot(n,normalize(vec3(-.5,.75,.55))),0.),fill=max(dot(n,normalize(vec3(.7,.15,.5))),0.);
+          vec3 lin=col*(.42+1.05*key+.3*fill)+vec3(.012)*key;
+          gl_FragColor=vec4(pow(clamp(lin,0.,1.),vec3(1./2.2)),1.);}`));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link failed');
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(index), gl.STATIC_DRAW);
+      const aP = gl.getAttribLocation(prog, 'p'), aC = gl.getAttribLocation(prog, 'c');
+      gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(aC); gl.vertexAttribPointer(aC, 3, gl.FLOAT, false, 24, 12);
+      const U = (n) => gl.getUniformLocation(prog, n);
+      const fov = 0.26, f = 1 / Math.tan(fov), dist = radius / Math.sin(fov) * 0.78;
+      gl.uniform3fv(U('mid'), centre); gl.uniform1f(U('tilt'), 0.16); gl.uniform1f(U('dist'), dist); gl.uniform1f(U('f'), f);
+      gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
+
+      cv.setAttribute('role', 'img');
+      cv.setAttribute('aria-label', still0.alt + '. Drag, or use the left and right arrow keys, to turn him.');
+      cv.tabIndex = 0;
+      fig.insertBefore(cv, fig.firstChild);
+
+      let yaw = 1.05, vel = 0, held = false, lastX = 0, touched = -1e9, seen = true, raf = 0, last = 0;
+      const draw = () => {
+        const w = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2)), h = Math.round(cv.clientHeight * Math.min(devicePixelRatio || 1, 2));
+        if (!w || !h) return;
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+        gl.viewport(0, 0, w, h);
+        gl.uniform1f(U('asp'), w / h); gl.uniform1f(U('yaw'), yaw);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0);
+      };
+      const tick = (now) => {
+        raf = 0;
+        const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+        const idle = now - touched > 2600;
+        if (!held) {
+          if (Math.abs(vel) > 0.02) { yaw += vel * dt; vel *= Math.pow(0.04, dt); }   // coasts after a flick
+          else if (idle && !still) yaw += 0.32 * dt;                                    // then turns slowly by himself
+        }
+        draw();
+        if (seen && !document.hidden && (held || Math.abs(vel) > 0.02 || !still)) raf = requestAnimationFrame(tick);
+      };
+      const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+      cv.addEventListener('pointerdown', (e) => {
+        held = true; lastX = e.clientX; vel = 0; touched = performance.now();
+        fig.classList.add('turning');
+        try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+        wake();
+      });
+      cv.addEventListener('pointermove', (e) => {
+        if (!held) return;
+        const dx = e.clientX - lastX; lastX = e.clientX;
+        const turn = dx / Math.max(120, cv.clientWidth) * 3.6;   // a little over half a turn per width dragged
+        yaw += turn; vel = turn * 60; touched = performance.now();
+      });
+      const drop = () => { held = false; touched = performance.now(); fig.classList.remove('turning'); wake(); };
+      cv.addEventListener('pointerup', drop);
+      cv.addEventListener('pointercancel', drop);
+      cv.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        yaw += e.key === 'ArrowLeft' ? -0.26 : 0.26; vel = 0; touched = performance.now(); e.preventDefault(); wake();
+      });
+      if ('IntersectionObserver' in window) new IntersectionObserver((en) => { seen = en[0].isIntersecting; if (seen) wake(); }).observe(cv);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+      addEventListener('resize', wake);
+      cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cv.remove(); fig.classList.remove('ready'); });
+      const deg = $('.deg', fig);
+      if (deg) deg.hidden = false;
+      fig.classList.add('ready');
+      fig.spin = { set: (a) => { yaw = a; touched = performance.now(); draw(); }, get: () => yaw };
+      draw(); wake();
+    } catch (_) { /* keep the still picture */ }
+  }
+  if (page === 'game') spinPage();
   if (page === 'home') homePage();
   if (page === 'shop') shopPage();
   if (page === 'product') productPage($('#product'));
