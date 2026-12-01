@@ -110,6 +110,24 @@
     addEventListener('scroll', () => { if (!navTick) navTick = requestAnimationFrame(solid); }, { passive: true });
     solid();
   }
+  // phones: a Menu button opens the nav links as a full-screen list
+  if (navEl) {
+    const links = $('.links', navEl), btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'menu-btn'; btn.textContent = 'Menu';
+    btn.setAttribute('aria-expanded', 'false');
+    const setOpen = (open) => {
+      navEl.classList.toggle('open', open);
+      btn.textContent = open ? 'Close' : 'Menu';
+      btn.setAttribute('aria-expanded', String(open));
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+    };
+    btn.addEventListener('click', () => setOpen(!navEl.classList.contains('open')));
+    if (links) links.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+    addEventListener('resize', () => { if (innerWidth > 900) setOpen(false); });
+    addEventListener('pageshow', () => setOpen(false));
+    navEl.appendChild(btn);
+  }
   const markNav = (cat) => document.querySelectorAll('.nav .links a[data-c]').forEach((a) => {
     if (a.dataset.c === cat) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
