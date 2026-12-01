@@ -54,15 +54,15 @@ Since you're using Netlify, update your `_headers` file to include the new pages
 ```
 # Add to existing _headers file
 /products.html
-  Basic-Auth: mrbobby:bajablastrabbit47
+  Basic-Auth: mrbobby:<removed>
 
 /product.html
-  Basic-Auth: mrbobby:bajablastrabbit47
+  Basic-Auth: mrbobby:<removed>
 ```
 
 ### Step 4: Test Deployment
 1. Visit `https://bobbytherabbit.com/products.html`
-2. Enter password: `bajablastrabbit47`
+2. Enter password: `<removed>`
 3. Test product filtering, search, and cart functionality
 4. Test individual product pages: `https://bobbytherabbit.com/product.html?id=bungi-hoodie-1`
 
@@ -75,7 +75,7 @@ To update product data:
 3. No code changes required
 
 ### Password Protection
-Current password: `bajablastrabbit47`
+Current password: `<removed>`
 To change password:
 1. Update `_headers` file on Netlify
 2. Update password in JavaScript files:
