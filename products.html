@@ -1,334 +1,50 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bobby Streetwear - Product Collection</title>
-    <link rel="stylesheet" href="styles/main.css">
-    <link rel="stylesheet" href="styles/products.css">
-    <link rel="stylesheet" href="styles/animations.css">
-    <link rel="stylesheet" href="styles/loading.css">
-    <link rel="stylesheet" href="styles/cart-styles.css">
-    <link rel="stylesheet" href="styles/quick-view.css">
-    <link rel="stylesheet" href="styles/mobile-optimizations.css">
-    <link rel="stylesheet" href="styles/enhanced-mobile.css">
-    <link rel="stylesheet" href="styles/mobile-blur-fix.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Unified Back Button Cart Fix - replaces multiple conflicting cart persistence systems -->
-    <script src="scripts/unified-back-button-cart-fix.js"></script>
-    
-    <!-- Shopify ID Handler - For real Shopify variant IDs (add this first) -->
-    <script src="scripts/shopify-id-handler.js"></script>
-    
-    <!-- Simple Cart System - Clean, reliable implementation -->
-    <script src="scripts/simple-cart-system.js"></script>
-    
-    
-    <!-- Shopify Product Loader - For real Shopify variant IDs -->
-    <script src="scripts/shopify-product-loader.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop | Bungi x Bobby</title>
+<meta name="description" content="Clothes from Bobby, a real rabbit. Hoodies, sweatshirts, tees, joggers and beanies.">
+<meta name="theme-color" content="#0a2f8c">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preload" as="fetch" href="/.netlify/functions/get-products" crossorigin="anonymous">
+<link rel="stylesheet" href="/styles/site.css?v=29">
 </head>
-<body>
-    <!-- Main Content -->
-    <div id="main-content" class="main-content">
-        <!-- Navigation -->
-        <nav class="navbar">
-            <div class="nav-container">
-                <div class="nav-logo">
-                    <img src="assets/bobby-logo.svg" alt="Bobby" class="nav-logo-img">
-                    <span class="nav-brand">BUNGI X BOBBY</span>
-                    <div class="logo-banner">
-                        <div class="logo-container">
-                          <img src="assets/hat.png" class="banner-logo hat" alt="Hat logo" />
-                          <img src="assets/cookie.png" class="banner-logo cookie" alt="Cookie logo" />
-                          <img src="assets/bunny.png" class="banner-logo bunny" alt="Bunny logo" />
-                          <img src="assets/b.png" class="banner-logo b" alt="B logo" />
-                        </div>
-                      </div>
-                </div>
-                <ul class="nav-menu" id="nav-menu">
-                    <li class="nav-item"><a href="index.html" class="nav-link glitch-hover" data-text="HOME">HOME</a></li>
-                    <li class="nav-item"><a href="products.html" class="nav-link glitch-hover active" data-text="SHOP">SHOP</a></li>
-                    <li class="nav-item"><a href="index.html#collection" class="nav-link glitch-hover" data-text="COLLECTION">COLLECTION</a></li>
-                    <li class="nav-item"><a href="index.html#about" class="nav-link glitch-hover" data-text="ABOUT">ABOUT</a></li>
-                    <li class="nav-item"><a href="index.html#contact" class="nav-link glitch-hover" data-text="CONTACT">CONTACT</a></li>
-                </ul>
-                <div class="nav-actions">
-                    <button class="cart-btn" id="cart-btn">
-                        <span class="cart-icon">🛒</span>
-                        <span class="cart-count">0</span>
-                    </button>
-                    <div class="social-links">
-                        <a href="https://instagram.com/bungi_bobby_the_rabbit" class="social-link instagram" target="_blank">
-                            <span class="hologram-btn">
-                                <img src="assets/instagram-logo.svg" alt="Instagram" class="social-icon">
-                            </span>
-                        </a>
-                        <a href="https://tiktok.com/@bungi__" class="social-link tiktok" target="_blank">
-                            <span class="hologram-btn">
-                                <img src="assets/tiktok-logo.svg" alt="TikTok" class="social-icon">
-                            </span>
-                        </a>
-                    </div>
-                    <!-- Mobile hamburger menu button -->
-                    <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle mobile menu">
-                        <span class="hamburger-line"></span>
-                        <span class="hamburger-line"></span>
-                        <span class="hamburger-line"></span>
-                    </button>
-                </div>
-            </div>
-        </nav>
-
-        <!-- Search Overlay -->
-        <div class="search-overlay" id="search-overlay">
-            <div class="search-container">
-                <input type="text" id="search-input" class="search-input" placeholder="Search products...">
-                <button class="search-close" id="search-close">×</button>
-            </div>
-            <div class="search-results" id="search-results"></div>
-        </div>
-
-        <!-- Product Collection Header -->
-        <section class="collection-header">
-            <div class="container">
-                <div class="collection-hero">
-                    <div class="scrolling-background">
-                        <img src="assets/4logocleandd.png" alt="" class="scrolling-logo">
-                        <img src="assets/4logocleandd.png" alt="" class="scrolling-logo">
-                        <img src="assets/4logocleandd.png" alt="" class="scrolling-logo">
-                        <img src="assets/4logocleandd.png" alt="" class="scrolling-logo">
-                        <img src="assets/4logocleandd.png" alt="" class="scrolling-logo">
-                    </div>
-                    <div class="hero-content">
-                        <h1 class="collection-title-main">THE TECH ANIMAL COLLECTION</h1>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Filters & Controls -->
-        <section class="collection-controls">
-            <div class="container">
-                <div class="controls-wrapper">
-                    <div class="filter-controls">
-                        <button class="filter-btn active" data-category="all">All Products</button>
-                        <button class="filter-btn" data-category="hoodie">Hoodies</button>
-                        <button class="filter-btn" data-category="t-shirt">T-Shirts</button>
-                        <button class="filter-btn" data-category="sweatshirt">Sweatshirts</button>
-                        <button class="filter-btn" data-category="joggers">Joggers</button>
-                        <button class="filter-btn" data-category="windbreaker">Windbreakers</button>
-                        <button class="filter-btn" data-category="beanie">Beanies</button>
-                    </div>
-                    <div class="sort-controls">
-                        <select id="sort-select" class="sort-select">
-                            <option value="featured">Featured</option>
-                            <option value="price-low">Price: Low to High</option>
-                            <option value="price-high">Price: High to Low</option>
-                            <option value="name">Name A-Z</option>
-                        </select>
-                        <div class="view-toggle">
-                            <button class="view-btn active" data-view="grid">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                                    <rect x="3" y="3" width="7" height="7"></rect>
-                                    <rect x="14" y="3" width="7" height="7"></rect>
-                                    <rect x="14" y="14" width="7" height="7"></rect>
-                                    <rect x="3" y="14" width="7" height="7"></rect>
-                                </svg>
-                            </button>
-                            <button class="view-btn" data-view="list">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                                    <line x1="8" y1="6" x2="21" y2="6"></line>
-                                    <line x1="8" y1="12" x2="21" y2="12"></line>
-                                    <line x1="8" y1="18" x2="21" y2="18"></line>
-                                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Product Grid -->
-        <section class="product-collection">
-            <div class="container">
-                <div class="products-grid" id="products-grid">
-                    <!-- Products will be dynamically loaded here -->
-                </div>
-                <div class="loading-skeleton" id="loading-skeleton">
-                    <div class="skeleton-card"></div>
-                    <div class="skeleton-card"></div>
-                    <div class="skeleton-card"></div>
-                    <div class="skeleton-card"></div>
-                    <div class="skeleton-card"></div>
-                    <div class="skeleton-card"></div>
-                </div>
-                <div class="pagination" id="pagination">
-                    <!-- Pagination will be generated here -->
-                </div>
-            </div>
-        </section>
-
-        <!-- Cart elements are now dynamically created by simple-cart-system.js -->
-
-        <!-- Wishlist Sidebar -->
-        <div class="wishlist-sidebar" id="wishlist-sidebar">
-            <div class="wishlist-header">
-                <h3>Wishlist</h3>
-                <button class="wishlist-close" id="wishlist-close">×</button>
-            </div>
-            <div class="wishlist-items" id="wishlist-items">
-                <!-- Wishlist items will be populated here -->
-            </div>
-        </div>
-
-        <!-- Product Quick View Modal -->
-        <div class="quick-view-modal" id="quick-view-modal">
-            <div class="modal-overlay" id="modal-overlay"></div>
-            <div class="modal-content">
-                <button class="modal-close" id="modal-close">×</button>
-                <div class="modal-body" id="modal-body">
-                    <!-- Quick view content will be populated here -->
-                </div>
-            </div>
-        </div>
-
-        <!-- Footer -->
-        <footer class="footer">
-            <div class="container">
-                <div class="footer-content">
-                    <div class="footer-section">
-                        <h3 class="footer-title">BUNGI X BOBBY</h3>
-                        <p class="footer-text">Tech animal of the elite GooberMcGeet club</p>
-                        <div class="social-links-footer">
-                            <a href="https://instagram.com/bungi_bobby_the_rabbit" class="social-link" target="_blank">
-                                <span class="hologram-btn">
-                                    <img src="assets/instagram-logo.svg" alt="Instagram" class="social-icon">
-                                </span>
-                            </a>
-                            <a href="https://tiktok.com/@bungi__" class="social-link" target="_blank">
-                                <span class="hologram-btn">
-                                    <img src="assets/tiktok-logo.svg" alt="TikTok" class="social-icon">
-                                </span>
-                            </a>
-                        </div>
-                    </div>
-                    <div class="footer-section">
-                        <h3 class="footer-title">QUICK LINKS</h3>
-                        <ul class="footer-links">
-                            <li><a href="index.html">Home</a></li>
-                            <li><a href="products.html">Products</a></li>
-                            <li><a href="#about">About</a></li>
-                            <li><a href="#contact">Contact</a></li>
-                        </ul>
-                    </div>
-                    <div class="footer-section">
-                        <h3 class="footer-title">CONTACT</h3>
-                        <p class="footer-text">bungi.bobby@gmail.com</p>
-                    </div>
-                </div>
-                <div class="footer-bottom">
-                    <div class="ascii-footer">
-                        <pre>
-     _______  ________   _______   _______   ________      ________       _______  _______    _______   _______  ________
-     //      / /    /   \//   /   \//       \ /        \    /    /   \    //      / /       \\//      / //      / /    /   \
-    //       \/         //        //      __/_/       /    /_       _/   //       \/        ///       \//       \/         /
-   /         /        //         /       / //         /   /         /   /         /         /         /         /\__     //
-   \________/\_______//\__/_____/\________/ \\_______/    \___/___//    \________/\________/\________/\________/   \____//
-    </pre>
-                    </div>
-                    <p class="copyright">© 2025 BUNGI X BOBBY. All rights reserved.</p>
-                </div>
-            </div>
-        </footer>
+<body data-page="shop">
+<div class="sky" aria-hidden="true"><canvas id="sky"></canvas><div class="torch"><canvas id="sky-hot"></canvas></div></div>
+<header class="nav">
+  <a class="brand" href="/" aria-label="Bungi x Bobby, home"><span class="mark" aria-hidden="true"></span><span>bungi<span class="x">×</span>bobby</span></a>
+  <nav class="links" aria-label="Main">
+    <a href="/products.html" data-c="all">Shop all</a><a href="/products.html?c=hoodies" data-c="hoodies">Hoodies</a><a href="/products.html?c=sweatshirts" data-c="sweatshirts">Sweatshirts</a><a href="/products.html?c=tees" data-c="tees">Tees</a><a href="/products.html?c=joggers" data-c="joggers">Joggers</a><a href="/products.html?c=outerwear" data-c="outerwear">Windbreakers</a><a href="/products.html?c=beanies" data-c="beanies">Beanies</a><span class="sep" aria-hidden="true"></span><a href="/bobbyz-wrld.html" data-p="game">Bobbyz Wrld</a><a href="/about.html" data-p="about">About</a>
+  </nav>
+  <a class="bag" href="/cart.html">Bag<b data-bag-count>0</b></a>
+</header>
+<main>
+  <div class="shop-head">
+    <h1 class="giant" id="title">Shop</h1>
+    <div class="filters" id="filters" role="group" aria-label="Filter by type"></div>
+  </div>
+  <div class="wall" id="wall"></div>
+</main>
+<footer>
+  <div class="foot-top">
+    <div>
+      <h3>Shop</h3>
+      <ul><li><a href="/products.html">Everything</a></li><li><a href="/products.html?c=hoodies">Hoodies</a></li><li><a href="/products.html?c=sweatshirts">Sweatshirts</a></li><li><a href="/products.html?c=tees">Tees</a></li><li><a href="/products.html?c=joggers">Joggers</a></li><li><a href="/products.html?c=outerwear">Windbreakers</a></li><li><a href="/products.html?c=beanies">Beanies</a></li></ul>
     </div>
-
-    <!-- Cart overlay is now handled by simple-cart-system.js -->
-    <div class="wishlist-overlay" id="wishlist-overlay"></div>
-
-    <!-- Scripts -->
-    <script src="scripts/shopify-buy-sdk.js?v=4"></script>
-    <script src="scripts/product.js"></script>
-    <script src="scripts/shopify-integration-fixed.js"></script>
-    <script src="scripts/products.js?v=4"></script>
-    
-    
-    <!-- Mobile navigation and image fixes -->
-    <script src="scripts/mobile-navigation.js"></script>
-    <script src="scripts/mobile-touch-enhancements.js"></script>
-    <script src="scripts/universal-image-loader.js"></script>
-    
-    <!-- All cart functionality is now handled by simple-cart-system.js -->
-    
-    <!-- Quick View functionality -->
-    <script src="scripts/quick-view.js"></script>
-    
-    <!-- Cart functionality is now handled by unified-back-button-cart-fix.js and simple-cart-system.js -->
-    
-    <!-- Discount Banner - 10% off BUNGIXBOBBY -->
-    <script src="scripts/discount-banner.js"></script>
-    
-    <!-- Standard scripts (wishlist is independent) -->
-    <script src="scripts/wishlist.js"></script>
-    <script src="scripts/search.js"></script>
-    <script src="scripts/products-loading.js"></script>
-    <script src="scripts/animations.js"></script>
-    
-    
-    <!-- Mobile hamburger menu functionality -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
-            const navMenu = document.getElementById('nav-menu');
-            
-            if (mobileMenuToggle && navMenu) {
-                mobileMenuToggle.addEventListener('click', function() {
-                    // Toggle active class on both button and menu
-                    mobileMenuToggle.classList.toggle('active');
-                    navMenu.classList.toggle('active');
-                    
-                    // Prevent body scroll when menu is open
-                    if (navMenu.classList.contains('active')) {
-                        document.body.style.overflow = 'hidden';
-                    } else {
-                        document.body.style.overflow = '';
-                    }
-                });
-                
-                // Close menu when clicking on nav links
-                const navLinks = navMenu.querySelectorAll('.nav-link');
-                navLinks.forEach(link => {
-                    link.addEventListener('click', function() {
-                        mobileMenuToggle.classList.remove('active');
-                        navMenu.classList.remove('active');
-                        document.body.style.overflow = '';
-                    });
-                });
-                
-                // Close menu when clicking outside
-                document.addEventListener('click', function(event) {
-                    if (!mobileMenuToggle.contains(event.target) && !navMenu.contains(event.target)) {
-                        mobileMenuToggle.classList.remove('active');
-                        navMenu.classList.remove('active');
-                        document.body.style.overflow = '';
-                    }
-                });
-                
-                // Close menu on escape key
-                document.addEventListener('keydown', function(event) {
-                    if (event.key === 'Escape' && navMenu.classList.contains('active')) {
-                        mobileMenuToggle.classList.remove('active');
-                        navMenu.classList.remove('active');
-                        document.body.style.overflow = '';
-                    }
-                });
-            }
-        });
-    </script>
+    <div>
+      <h3>About</h3>
+      <ul><li><a href="/about.html">Bobby and Bungi</a></li><li><a href="/bobbyz-wrld.html">Bobbyz Wrld</a></li><li><a href="/about.html#work">Work with Bungi</a></li><li><a href="https://instagram.com/bungi_bobby_the_rabbit" rel="noopener">Instagram</a></li><li><a href="https://tiktok.com/@bungi__" rel="noopener">TikTok</a></li><li><a href="/cart.html">Your bag</a></li></ul>
+    </div>
+    <p class="promo">First order? <b>BUNGIXBOBBY</b> takes 10% off at checkout.<br>© 2026 Bungi x Bobby<br><a class="credit" href="/about.html#work">Designed by Bungi</a></p>
+  </div>
+  <a class="foot-word" href="/" aria-label="Bungi x Bobby, home">bungi<span class="x">×</span>bobby</a>
+</footer>
+<script src="/scripts/store.js?v=29"></script>
+<script src="/scripts/site.js?v=29"></script>
 </body>
 </html>
