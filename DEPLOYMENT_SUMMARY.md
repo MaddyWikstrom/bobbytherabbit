@@ -65,7 +65,7 @@ Once deployed to bobbytherabbit.com, users can access:
 ## 🔐 Password Protection
 
 All new pages use your existing password system:
-- **Password**: `bajablastrabbit47`
+- **Password**: `<removed>`
 - **Netlify Basic Auth**: Already configured in `_headers` file
 - **Consistent Experience**: Same password flow as your current site
 
@@ -147,10 +147,10 @@ Upload all new files to your web server via FTP/Netlify
 Add password protection for new pages in `_headers`:
 ```
 /products.html
-  Basic-Auth: mrbobby:bajablastrabbit47
+  Basic-Auth: mrbobby:<removed>
 
 /product.html
-  Basic-Auth: mrbobby:bajablastrabbit47
+  Basic-Auth: mrbobby:<removed>
 ```
 
 ### 3. Test Everything
@@ -162,7 +162,7 @@ Add password protection for new pages in `_headers`:
 
 ### From Homepage
 1. Click "SHOP" in navigation OR "EXPLORE COLLECTION" button
-2. Enter password: `bajablastrabbit47`
+2. Enter password: `<removed>`
 3. Browse 787 products with advanced filtering
 4. Add items to cart or wishlist
 5. Complete checkout through integrated payment options
