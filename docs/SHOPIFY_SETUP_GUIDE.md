@@ -32,7 +32,7 @@ Your Shopify Storefront API is blocking requests from `https://bobbytherabbit.co
 ### Step 5: Get Your Access Token
 1. Go to **API credentials** tab
 2. Copy the **Storefront access token**
-3. This should be: `8c6bd66766da4553701a1f1fe7d94dc4` (verify this is correct)
+3. This should be: `YOUR_STOREFRONT_ACCESS_TOKEN` (verify this is correct)
 
 ### Step 6: Verify Token Permissions
 Make sure your token has these permissions:

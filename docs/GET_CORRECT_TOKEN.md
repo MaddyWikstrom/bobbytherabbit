@@ -48,7 +48,7 @@ Click **Save**
 
 ### ✅ Storefront Access Token (CORRECT):
 - Shorter (usually 32 characters)
-- Looks like: `c47b9818634036f23b41ba1a31b14b22`
+- Looks like: `YOUR_STOREFRONT_ACCESS_TOKEN`
 - Used for public/frontend access
 - Safe to use in browser code
 
@@ -66,7 +66,7 @@ Click **Save**
 
 ## If You Already Have a Token:
 
-Check if your token (`c47b9818634036f23b41ba1a31b14b22`) is working by:
+Check if your token (`YOUR_STOREFRONT_ACCESS_TOKEN`) is working by:
 
 1. Open browser console (F12)
 2. Type: `window.shopifyClient`
@@ -95,7 +95,7 @@ Run this in your browser console to test your token:
 fetch('https://bobbytherabbit.com.myshopify.com/api/2024-01/graphql.json', {
     method: 'POST',
     headers: {
-        'X-Shopify-Storefront-Access-Token': 'c47b9818634036f23b41ba1a31b14b22',
+        'X-Shopify-Storefront-Access-Token': 'YOUR_STOREFRONT_ACCESS_TOKEN',
         'Content-Type': 'application/json',
     },
     body: JSON.stringify({

@@ -40,7 +40,7 @@ Add these to your Netlify environment variables:
 ```bash
 # Existing (you should already have these)
 SHOPIFY_STORE_DOMAIN=mfdkk3-7g.myshopify.com
-SHOPIFY_ACCESS_TOKEN=8c6bd66766da4553701a1f1fe7d94dc4
+SHOPIFY_ACCESS_TOKEN=YOUR_STOREFRONT_ACCESS_TOKEN
 SHOPIFY_API_VERSION=2024-04
 
 # NEW - Required for Admin API

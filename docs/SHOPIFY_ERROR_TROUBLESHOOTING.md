@@ -83,7 +83,7 @@ fetch('https://mfdkk3-7g.myshopify.com/api/2024-01/graphql.json', {
     method: 'POST',
     headers: {
         'Content-Type': 'application/json',
-        'X-Shopify-Storefront-Access-Token': '8c6bd66766da4553701a1f1fe7d94dc4'
+        'X-Shopify-Storefront-Access-Token': 'YOUR_STOREFRONT_ACCESS_TOKEN'
     },
     body: JSON.stringify({
         query: `{
@@ -109,7 +109,7 @@ fetch('/.netlify/functions/get-products')
 // Test in browser console (after loading SDK)
 const client = ShopifyBuy.buildClient({
     domain: 'mfdkk3-7g.myshopify.com',
-    storefrontAccessToken: '8c6bd66766da4553701a1f1fe7d94dc4',
+    storefrontAccessToken: 'YOUR_STOREFRONT_ACCESS_TOKEN',
     apiVersion: '2024-01'
 });
 client.product.fetchAll().then(console.log);

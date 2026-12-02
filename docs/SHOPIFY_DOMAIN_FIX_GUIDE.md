@@ -60,7 +60,7 @@ The fastest solution is to **remove the custom domain** from Shopify settings an
 ## Expected Result
 After the fix, order confirmation emails will contain:
 ```
-https://mfdkk3-7g.myshopify.com/70139478183/orders/72c686da318f92e7be6454ff82f99826/authenticate?key=...
+https://mfdkk3-7g.myshopify.com/70139478183/orders/YOUR_STOREFRONT_ACCESS_TOKEN/authenticate?key=...
 ```
 
 This URL will work correctly and allow customers to view their order status.

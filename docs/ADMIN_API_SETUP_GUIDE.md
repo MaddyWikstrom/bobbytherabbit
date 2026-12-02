@@ -41,14 +41,14 @@ Replace your current Storefront API setup with Admin API:
 // OLD (Storefront API)
 const SHOPIFY_CONFIG = {
   domain: 'bobbytherabbit.com.myshopify.com',
-  storefrontAccessToken: '8c6bd66766da4553701a1f1fe7d94dc4',
+  storefrontAccessToken: 'YOUR_STOREFRONT_ACCESS_TOKEN',
   apiVersion: '2024-01'
 };
 
 // NEW (Admin API)
 const SHOPIFY_CONFIG = {
   domain: 'bobbytherabbit.com.myshopify.com',
-  adminAccessToken: 'shpat_YOUR_ADMIN_TOKEN_HERE',
+  adminAccessToken: 'shpat_REDACTED_ADMIN_TOKEN_HERE',
   apiVersion: '2024-01'
 };
 ```
@@ -72,7 +72,7 @@ headers: {
 
 // Admin API headers  
 headers: {
-  'X-Shopify-Access-Token': 'shpat_token'
+  'X-Shopify-Access-Token': 'shpat_REDACTED'
 }
 ```
 
