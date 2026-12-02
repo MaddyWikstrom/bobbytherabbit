@@ -1,7 +1,7 @@
 # 🔧 Shopify CORS Fix Guide for Bobby Streetwear
 
 ## ❌ Current Issue
-Your Shopify Storefront API is blocking requests due to CORS policy, even with the new token `8c6bd66766da4553701a1f1fe7d94dc4`.
+Your Shopify Storefront API is blocking requests due to CORS policy, even with the new token `YOUR_STOREFRONT_ACCESS_TOKEN`.
 
 ## 📚 Official Shopify Documentation
 **Reference:** https://shopify.dev/docs/api/pos-ui-extensions/2025-04/server-communication#cors
@@ -21,7 +21,7 @@ Shopify enforces strict CORS policies for security. The Storefront API has limit
    - Click **Develop apps** (or **Private apps** in older versions)
 
 3. **Find Your Storefront API App:**
-   - Look for the app that has your token `8c6bd66766da4553701a1f1fe7d94dc4`
+   - Look for the app that has your token `YOUR_STOREFRONT_ACCESS_TOKEN`
    - Click on the app name
 
 4. **Verify Token Permissions:**
@@ -67,7 +67,7 @@ If the Storefront API continues to have CORS issues, we can switch to using the 
 - ✅ Netlify function proxy at `/.netlify/functions/get-products`
 - ✅ CORS headers in Netlify function
 - ✅ Fallback to direct API if function fails
-- ✅ New token `8c6bd66766da4553701a1f1fe7d94dc4` deployed everywhere
+- ✅ New token `YOUR_STOREFRONT_ACCESS_TOKEN` deployed everywhere
 
 ⏳ **Needs Configuration:**
 - ⏳ Shopify app CORS origins (Step 1 above)
@@ -81,7 +81,7 @@ If the Storefront API continues to have CORS issues, we can switch to using the 
    curl -X POST \
      https://bobbytherabbit.com.myshopify.com/api/2024-01/graphql.json \
      -H "Content-Type: application/json" \
-     -H "X-Shopify-Storefront-Access-Token: 8c6bd66766da4553701a1f1fe7d94dc4" \
+     -H "X-Shopify-Storefront-Access-Token: YOUR_STOREFRONT_ACCESS_TOKEN" \
      -d '{"query": "{ shop { name } }"}'
    ```
 

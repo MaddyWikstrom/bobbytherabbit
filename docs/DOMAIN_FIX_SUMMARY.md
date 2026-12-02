@@ -17,7 +17,7 @@ domain: 'bobbytherabbit.com.myshopify.com'
 **After:**
 ```javascript
 domain: 'mfdkk3-7g.myshopify.com',
-storefrontAccessToken: process.env.SHOPIFY_ACCESS_TOKEN || '8c6bd66766da4553701a1f1fe7d94dc4'
+storefrontAccessToken: process.env.SHOPIFY_ACCESS_TOKEN || 'YOUR_STOREFRONT_ACCESS_TOKEN'
 ```
 
 ### 2. Integration Script (`scripts/shopify-integration.js`)
@@ -42,7 +42,7 @@ domain: 'mfdkk3-7g.myshopify.com'
 
 Add to your Netlify environment variables:
 ```
-SHOPIFY_ACCESS_TOKEN=8c6bd66766da4553701a1f1fe7d94dc4
+SHOPIFY_ACCESS_TOKEN=YOUR_STOREFRONT_ACCESS_TOKEN
 ```
 
 This keeps your token secure and out of your code.
