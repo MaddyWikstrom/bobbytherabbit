@@ -423,7 +423,8 @@
     shot.appendChild(a.cv);
   }
 
-  const item = (p, sizes, attrs = '') => `<a class="item"${attrs} href="${productUrl(p.handle)}">${shotHtml(p.image, sizes)}${p.sale ? `<span class="tag">−${p.sale}%</span>` : ''}
+  // worn: show the photo of the piece being worn, where there is one (it develops as a print)
+  const item = (p, sizes, attrs = '', worn = false) => `<a class="item"${attrs}${worn && p.worn ? ' data-worn' : ''} href="${productUrl(p.handle)}">${shotHtml(worn && p.worn ? p.worn : p.image, sizes)}${p.sale ? `<span class="tag">−${p.sale}%</span>` : ''}
     <span class="cap"><span class="nm">${nm(p)}</span><span class="pr">${priceHtml(p)}</span></span></a>`;
 
   async function loadProducts(el) {
@@ -514,7 +515,7 @@
       });
     }
     if (!picks.length) picks.push(...list.slice(0, 8));
-    el.innerHTML = picks.map((p) => item(p, '(max-width: 900px) 46vw, 32vw', ` data-cat="${p.category}"`)).join('');
+    el.innerHTML = picks.map((p) => item(p, '(max-width: 900px) 46vw, 32vw', ` data-cat="${p.category}"`, true)).join('');
     const n = $('#all-n');
     if (n) n.textContent = list.length;
     wireShots(el);
