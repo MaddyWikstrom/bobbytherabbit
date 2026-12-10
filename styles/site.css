@@ -197,6 +197,7 @@ a:hover>.arrow,.btn:hover .arrow{transform:translateX(5px)}
 .item:hover .tag{transform:rotate(-7deg) scale(1.1)}
 .pr .now{color:var(--accent);font-weight:700}
 .item .shot{aspect-ratio:1}
+.item[data-worn] .shot{aspect-ratio:4/5}
 .item:nth-child(even) .shot.snap{--rot:-1.5deg}
 .item:hover .shot{--ty:-12px;--rot:-1.6deg}
 .item:nth-child(even):hover .shot{--rot:1.6deg}
