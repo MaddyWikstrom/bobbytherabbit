@@ -96,10 +96,6 @@ a:hover>.arrow,.btn:hover .arrow{transform:translateX(5px)}
 .hero .word .i{background:linear-gradient(var(--accent) 0 33%,#fff 33%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .cue{position:absolute;left:50%;bottom:20px;margin-left:-13px;width:26px;text-align:center;font:700 22px/1 var(--mono);color:var(--accent);animation:cue 1.8s ease-in-out infinite}
 @keyframes cue{50%{transform:translateY(7px)}}
-.looks{position:absolute;left:var(--pad);bottom:22px;z-index:3;pointer-events:auto;display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 6px 0 16px;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(7,32,95,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:700 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;transition:border-color .2s}
-.looks:hover,.looks:focus-within{border-color:var(--accent)}
-.looks select{appearance:none;-webkit-appearance:none;height:28px;padding:0 30px 0 12px;border:0;border-radius:999px;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2307205f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center;color:var(--ink);font:800 14px/1 var(--display);letter-spacing:0;text-transform:none;cursor:pointer}
-.looks select:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .hero .w1{right:calc(50% + 21vh)}
 .hero .w2{left:calc(50% + 21vh)}
 /* the picks: photos loose on the blue beside him, each drifting at its own pace, with the type names sliding past behind */
@@ -129,6 +125,10 @@ a:hover>.arrow,.btn:hover .arrow{transform:translateX(5px)}
 .week-top{position:relative}
 .week-h{font:800 clamp(48px,7.2vw,120px)/.85 var(--display);letter-spacing:-.045em}
 .week-h sup{font:700 clamp(13px,1.3vw,20px)/1 var(--mono);letter-spacing:0;color:var(--accent);vertical-align:top;margin-left:.4em;position:relative;top:.4em}
+.pick{display:inline-flex;margin-top:22px;align-items:center;gap:10px;height:40px;padding:0 6px 0 16px;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(7,32,95,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:700 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;transition:border-color .2s}
+.pick:hover,.pick:focus-within{border-color:var(--accent)}
+.pick select{appearance:none;-webkit-appearance:none;height:28px;padding:0 30px 0 12px;border:0;border-radius:999px;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2307205f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center;color:var(--ink);font:800 14px/1 var(--display);letter-spacing:0;text-transform:none;cursor:pointer}
+.pick select:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .days{position:relative;list-style:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(12px,1.4vw,24px);margin-top:16vh}
 .day{position:relative;display:flex;flex-direction:column;gap:14px}
 .day::before{content:"";position:absolute;inset:-26px -10px -18px;border-radius:14px;background:radial-gradient(80% 60% at 50% 0%,rgba(253,145,204,.16),transparent 75%);opacity:0;transition:opacity .4s;pointer-events:none}
@@ -152,9 +152,10 @@ a:hover>.arrow,.btn:hover .arrow{transform:translateX(5px)}
 .day .item .cap{flex-direction:column;align-items:flex-start;gap:6px}
 .day .item .nm{font-size:17px}
 .day:nth-child(even){margin-top:56px}
+.swipe{display:none}
 .hopper{position:absolute;left:0;top:0;z-index:5;list-style:none;width:0;height:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .hopper.held{cursor:grabbing}
-.bob-in{position:absolute;left:-34px;bottom:0;width:68px;height:95px;display:block;transform-origin:50% 100%}
+.bob-in{position:absolute;left:calc(var(--pw,68px)/-2);bottom:0;width:var(--pw,68px);height:var(--ph,95px);display:block;transform-origin:50% 100%}
 .bob-in img{width:100%;height:100%;object-fit:contain;transform:scaleX(var(--face,1));filter:drop-shadow(0 8px 8px rgba(3,14,50,.35));pointer-events:none;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
 .bob-in::after{content:"";position:absolute;left:50%;bottom:-5px;width:56px;height:10px;margin-left:-28px;border-radius:50%;background:rgba(3,14,50,.35);filter:blur(3px);z-index:-1}
 .hopper.held .bob-in{transform:scale(1.08) rotate(-6deg)}
@@ -210,6 +211,7 @@ a:hover>.arrow,.btn:hover .arrow{transform:translateX(5px)}
 
 /* ---------- product ---------- */
 .pdp{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:start;padding:112px var(--pad) 90px}
+.stage,.info{min-width:0}
 .stage{position:sticky;top:92px}
 .stage .shot{height:min(72vh,760px);width:100%}
 .stage .shot.snap{width:auto;aspect-ratio:1;max-width:100%;margin:0 auto}
@@ -248,7 +250,7 @@ details.desc summary{display:flex;justify-content:space-between;align-items:cent
 details.desc summary::-webkit-details-marker{display:none}
 details.desc summary::after{content:"+";font:700 20px/1 var(--mono);color:var(--accent)}
 details.desc[open] summary::after{content:"−"}
-.desc-body{padding:0 0 22px;font-size:15px;line-height:1.6;opacity:.88}
+.desc-body{padding:0 0 22px;font-size:15px;line-height:1.6;opacity:.88;overflow-x:auto}
 .desc-body p,.desc-body ul{margin-bottom:12px}
 .desc-body ul{list-style:disc;padding-left:20px}
 .desc-body table{border-collapse:collapse;font:500 13px/1.4 var(--mono);margin:8px 0}
@@ -361,10 +363,24 @@ footer{position:relative;z-index:3;background:var(--ink);padding:64px var(--pad)
 @media (max-width:900px){
   .week{padding:72px 0 80px}
   .week-top{padding:0 var(--pad)}
-  .days{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin-top:0;padding:150px var(--pad) 12px;scroll-padding-inline:var(--pad);scrollbar-width:none}
-  .days::-webkit-scrollbar{display:none}
-  .day{flex:0 0 min(62vw,320px);scroll-snap-align:start}
+  /* phones: the whole week as a strip of small tabs, the rabbit hops along it, and the chosen day's shirt shows as one big card */
+  .days{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:0;padding:104px var(--pad) 0}
+  .day{display:contents}
+  .day::before{display:none}
   .day:nth-child(even){margin-top:0}
+  .hop{grid-row:1;gap:9px;padding-bottom:9px;border-radius:0 0 12px 12px;text-align:center;transition:background .25s}
+  .day.on .hop{background:rgba(253,145,204,.13)}
+  .dh{flex-direction:column;align-items:center;gap:7px}
+  .day .dn{font-size:clamp(15px,4.4vw,22px);letter-spacing:-.02em}
+  .day .dd{font-size:12px}
+  .day .dd i{display:none}
+  .day .dd b{min-width:27px;height:27px}
+  .hop:hover .dn{transform:none}
+  .day .item{grid-row:2;grid-column:1/-1;display:none;width:100%;max-width:460px;justify-self:center;margin-top:6px}
+  .day.on .item{display:block}
+  .day .item .cap{flex-direction:row;align-items:baseline;justify-content:space-between;gap:12px}
+  .day .item .nm{font-size:22px}
+  .swipe{display:block;grid-row:3;grid-column:1/-1;margin-top:16px;text-align:center;font:700 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.55}
   /* phones: the links move into a full-screen menu opened by a Menu button */
   .nav{height:58px;grid-template-columns:1fr auto auto;gap:10px}
   .nav .brand{font-size:18px}
@@ -407,7 +423,7 @@ footer{position:relative;z-index:3;background:var(--ink);padding:64px var(--pad)
   .wall .item:nth-child(n),.wall.four .item:nth-child(n){margin-top:0}
   .wall .item:nth-child(even),.wall.four .item:nth-child(even){margin-top:36px}
   .item .nm{font-size:17px}.cap{flex-direction:column;gap:4px;margin-top:14px;padding-top:10px}
-  .pdp{grid-template-columns:1fr;padding-top:96px}
+  .pdp{grid-template-columns:minmax(0,1fr);padding-top:96px}
   .stage{position:static}.stage .shot{height:auto;aspect-ratio:1}
   .bag-page{grid-template-columns:1fr;padding-top:104px}.bag-side{position:static}.bag-side .btn{width:100%}
   .foot-top{grid-template-columns:1fr 1fr}.foot-top .promo{grid-column:1/-1;justify-self:start;text-align:left}

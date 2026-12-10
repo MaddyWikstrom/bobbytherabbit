@@ -150,6 +150,35 @@
     for (let y = k + 1; y < h - 1 - k; y++) { at(k, y); at(w - 1 - k, y); }
     return white / all > 0.9;
   }
+  // True when nearly all of the outer edge is see-through: a photo that is already a cut-out.
+  function clearEdges(d, w, h) {
+    let clear = 0, all = 0;
+    const at = (x, y) => { all++; if (d[(y * w + x) * 4 + 3] < 16) clear++; };
+    for (let x = 0; x < w; x++) { at(x, 0); at(x, h - 1); }
+    for (let y = 1; y < h - 1; y++) { at(0, y); at(w - 1, y); }
+    return clear / all > 0.9;
+  }
+  // The garment's box inside a product photo, with a little room around it, so it can fill its frame
+  // instead of floating small in a big empty square. white: a white backdrop counts as empty too.
+  // Null when the garment already fills the picture.
+  function garmentBox(d, w, h, white) {
+    const rows = new Int32Array(h), cols = new Int32Array(w);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (d[i + 3] < 40 || (white && d[i] > 244 && d[i + 1] > 244 && d[i + 2] > 244)) continue;
+      rows[y]++; cols[x]++;
+    }
+    const minR = Math.max(1, w * 0.004), minC = Math.max(1, h * 0.004);
+    let y0 = 0, y1 = h - 1, x0 = 0, x1 = w - 1;
+    while (y0 < h && rows[y0] < minR) y0++;
+    while (y1 > y0 && rows[y1] < minR) y1--;
+    while (x0 < w && cols[x0] < minC) x0++;
+    while (x1 > x0 && cols[x1] < minC) x1--;
+    if (y0 >= y1 || x0 >= x1) return null;
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    if (bw > w * 0.92 && bh > h * 0.92) return null;
+    return { x: x0, y: y0, w: bw, h: bh, pad: Math.round(Math.max(bw, bh) * 0.04) };
+  }
 
   // Removes a plain white backdrop: only the white that reaches the picture's edge goes, so white
   // garments and white in a print stay. Swaps the <img> to the cut-out; resolves when it is shown.
@@ -178,9 +207,10 @@
         let data;
         try { c.drawImage(full, 0, 0, w, h); data = c.getImageData(0, 0, w, h); } catch (_) { resolve(null); return; }
         const d = data.data;
-        if (!whiteEdges(d, w, h, 244, 3)) { resolve(null); return; }
+        const cutBg = whiteEdges(d, w, h, 244, 3);
+        if (!cutBg && !clearEdges(d, w, h)) { resolve(null); return; }   // a real photo: leave it whole
         const n = w * h, bg = new Uint8Array(n), stack = new Int32Array(n);
-        const pale = (p) => d[p * 4] >= 248 && d[p * 4 + 1] >= 248 && d[p * 4 + 2] >= 248;
+        const pale = (p) => cutBg && d[p * 4] >= 248 && d[p * 4 + 1] >= 248 && d[p * 4 + 2] >= 248;
         let top = 0;
         const seed = (p) => { if (!bg[p]) { bg[p] = 1; stack[top++] = p; } };
         for (let x = 0; x < w; x++) for (let r = 0; r < 3; r++) { seed(r * w + x); seed((h - 1 - r) * w + x); }   // the outer few pixels count as backdrop
@@ -196,7 +226,7 @@
         // the colour of the garment just inside it, and is see-through in proportion to how much white
         // it held, so a black shirt gets no pale outline.
         const ring = new Uint8Array(n);                    // 1–2: steps from the backdrop
-        for (let step = 1; step <= 2; step++) {
+        for (let step = 1; step <= (cutBg ? 2 : 0); step++) {
           for (let p = 0; p < n; p++) {
             if (bg[p] || ring[p]) continue;
             const x = p % w, near = (q) => bg[q] || ring[q] === step - 1 && ring[q] > 0;
@@ -223,7 +253,15 @@
           d[p * 4 + 3] = Math.round(a * 255);
         }
         c.putImageData(data, 0, 0);
-        cv.toBlob((b) => resolve(b ? URL.createObjectURL(b) : null), 'image/png');
+        // trim the empty space around the garment
+        const box = garmentBox(d, w, h, false);
+        let out = cv;
+        if (box) {
+          out = document.createElement('canvas');
+          out.width = box.w + box.pad * 2; out.height = box.h + box.pad * 2;
+          out.getContext('2d').drawImage(cv, box.x, box.y, box.w, box.h, box.pad, box.pad, box.w, box.h);
+        }
+        out.toBlob((b) => resolve(b ? URL.createObjectURL(b) : null), 'image/png');
       }));
       cutCache.set(key, job);
     }
@@ -249,11 +287,27 @@
     const o = document.createElement('canvas');
     o.width = cols; o.height = rows;
     const x = o.getContext('2d', { willReadFrequently: true });
-    const k = Math.min(w / src.naturalWidth, h / src.naturalHeight);
-    const dw = src.naturalWidth * k / w * cols, dh = src.naturalHeight * k / h * rows;
+    // frame it the way the finished photo will be: trimmed to the garment (a photo that is already trimmed is left as it is)
+    let bx = 0, by = 0, bw = src.naturalWidth, bh = src.naturalHeight;
+    if (!(src.dataset && src.dataset.cut)) {
+      const q = Math.min(1, 160 / Math.max(bw, bh)), tw = Math.max(1, Math.round(bw * q)), th = Math.max(1, Math.round(bh * q));
+      const t = document.createElement('canvas'); t.width = tw; t.height = th;
+      const tc = t.getContext('2d', { willReadFrequently: true });
+      try {
+        tc.drawImage(src, 0, 0, tw, th);
+        const td = tc.getImageData(0, 0, tw, th).data, white = whiteEdges(td, tw, th, 244, 1);
+        const b = (white || clearEdges(td, tw, th)) ? garmentBox(td, tw, th, white) : null;
+        if (b) {
+          bx = Math.max(0, (b.x - b.pad) / q); by = Math.max(0, (b.y - b.pad) / q);
+          bw = Math.min(src.naturalWidth - bx, (b.w + b.pad * 2) / q); bh = Math.min(src.naturalHeight - by, (b.h + b.pad * 2) / q);
+        }
+      } catch (_) { return null; }
+    }
+    const k = Math.min(w / bw, h / bh);
+    const dw = bw * k / w * cols, dh = bh * k / h * rows;
     x.imageSmoothingQuality = 'high';
     let d;
-    try { x.drawImage(src, (cols - dw) / 2, (rows - dh) / 2, dw, dh); d = x.getImageData(0, 0, cols, rows).data; } catch (_) { return null; }
+    try { x.drawImage(src, bx, by, bw, bh, (cols - dw) / 2, (rows - dh) / 2, dw, dh); d = x.getImageData(0, 0, cols, rows).data; } catch (_) { return null; }
     const mid = (Math.floor(rows / 2) * cols) * 4;
     let opaque = d[mid + 3] > 200 && d[mid + (cols - 1) * 4 + 3] > 200 && d[(Math.floor(cols / 2)) * 4 + 3] > 200;
     // A product shot on plain white (most print-on-demand mockups) is cut out rather than framed.
@@ -485,6 +539,33 @@
     let shownFor = '', at = -1, goal = -1, bob = null, busy = false, queued = -1, face = 1;
     const cells = () => [...el.querySelectorAll('.day')];
 
+    // the pawn: any of the rabbits printed on the day shirts (cut out of the shirts in /assets/bobby/pawns)
+    const PAWNS = { monday: [360, 327], tuesday: [250, 360], wednesday: [243, 360], thursday: [360, 244], friday: [360, 344], saturday: [360, 118], sunday: [265, 360] };
+    const pick = $('#pawn'), shirtName = (p) => p.name.replace(/\s*-\s*Cotton T-Shirt\s*$/i, '').replace(/\s*-\s*Hoodie\s*$/i, '').trim();
+    let pawn = '';
+    try { pawn = localStorage.getItem('bobby-pawn') || ''; } catch (_) {}
+    if (!PAWNS[pawn] || !rows.some((r) => r.day === pawn)) pawn = (rows.find((r) => r.i === (new Date().getDay() + 6) % 7) || rows[0]).day;
+    if (pick) {
+      pick.innerHTML = rows.map(({ day, p }) => `<option value="${day}">${shirtName(p)}</option>`).join('');
+      pick.value = pawn;
+      pick.addEventListener('change', () => {
+        pawn = pick.value;
+        try { localStorage.setItem('bobby-pawn', pawn); } catch (_) {}
+        dress();
+        if (!busy && at >= 0) hopTo(at); // a little jump to say hello
+      });
+    }
+    // size each rabbit to about the same area, so a lying one isn't a giant and a sitting one isn't tiny
+    function dress() {
+      if (!bob) return;
+      const [w, h] = PAWNS[pawn], ar = w / h, small = innerWidth <= 900, area = 68 * 95 * (small ? 0.62 : 1), most = small ? 100 : 140;
+      let pw = Math.sqrt(area * ar), ph = pw / ar;
+      if (pw > most) { pw = most; ph = pw / ar; }
+      const box = $('.bob-in', bob), img = $('img', box);
+      box.style.setProperty('--pw', pw.toFixed(1) + 'px'); box.style.setProperty('--ph', ph.toFixed(1) + 'px');
+      img.src = `/assets/bobby/pawns/${pawn}.webp`; img.width = w; img.height = h;
+    }
+
     function render() {
       const now = new Date(), ti = (now.getDay() + 6) % 7;
       const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ti);
@@ -494,31 +575,29 @@
         const when = i < ti ? 'past' : i === ti ? 'today' : 'next';
         const month = k === 0 || d.getDate() === 1 ? `<i>${MONTH(d)}</i>` : '';
         return `<li class="day ${when}" style="--fill:${when === 'past' ? 1 : 0}">
-          <button type="button" class="hop" data-k="${k}" aria-label="Hop Bobby to ${day}">
+          <button type="button" class="hop" data-k="${k}" aria-label="Hop the rabbit to ${day}">
             <span class="bar"><b></b></span>
             <span class="dh"><span class="dn">${day.slice(0, 3)}</span><span class="dd">${month}<b>${d.getDate()}</b></span></span>
           </button>
           ${item({ ...p, name: p.name.replace(/\s*-\s*Cotton T-Shirt\s*$/i, '') }, '(max-width: 900px) 62vw, 15vw')}</li>`;
-      }).join('') + '<li class="hopper" aria-hidden="true"><span class="bob-in"><img src="/assets/bobby/cut-sit.webp" alt="" width="440" height="612" draggable="false" decoding="async"></span></li>';
+      }).join('') + '<li class="swipe" aria-hidden="true">swipe for another day</li><li class="hopper" aria-hidden="true"><span class="bob-in"><img alt="" draggable="false" decoding="async"></span></li>';
       $('#week-h sup').textContent = rows.length;
       box.hidden = false;
       bob = $('.hopper', el);
+      dress();
       wireShots(el);
       wireBob();
       const k = rows.findIndex((r) => r.i === ti);
       at = -1; goal = -1;
       requestAnimationFrame(() => { land(k >= 0 ? k : 0, false); tick(); });
-      // on phones the strip scrolls sideways: start it at today without moving the page
-      const t = $('.day.today', el);
-      if (t && el.scrollWidth > el.clientWidth) el.scrollLeft = t.offsetLeft - parseFloat(getComputedStyle(el).paddingLeft || 0);
     }
 
     // where Bobby stands on day k: the middle of its top line
     function spot(k) {
       const d = cells()[k];
       if (!d) return { x: 0, y: 0 };
-      const bar = $('.bar', d);
-      return { x: d.offsetLeft + d.offsetWidth / 2, y: d.offsetTop + bar.offsetTop };
+      const b = $('.bar', d).getBoundingClientRect(), r = el.getBoundingClientRect();
+      return { x: b.left - r.left + b.width / 2, y: b.top - r.top };
     }
     const place = (x, y) => { bob.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; bob.dataset.x = x; bob.dataset.y = y; };
 
@@ -532,10 +611,6 @@
       d.classList.remove('landed'); void d.offsetWidth; d.classList.add('landed');
       $('.bob-in', bob).animate([{ transform: 'scale(1.18,.8)' }, { transform: 'scale(.94,1.06)' }, { transform: 'scale(1,1)' }], { duration: 320, easing: 'ease-out' });
       puff(s.x, s.y);
-      const pad = parseFloat(getComputedStyle(el).paddingLeft || 0);
-      if (el.scrollWidth > el.clientWidth && (d.offsetLeft < el.scrollLeft + pad || d.offsetLeft + d.offsetWidth > el.scrollLeft + el.clientWidth)) {
-        el.scrollTo({ left: d.offsetLeft - pad, behavior: 'smooth' });
-      }
     }
 
     // a little burst of text characters where he lands
@@ -599,7 +674,7 @@
         if (busy) return;
         e.preventDefault();
         const r = el.getBoundingClientRect();
-        drag = { id: e.pointerId, ox: e.clientX - r.left + el.scrollLeft - +bob.dataset.x, oy: e.clientY - r.top - +bob.dataset.y, moved: 0, sx: e.clientX, sy: e.clientY };
+        drag = { id: e.pointerId, ox: e.clientX - r.left - +bob.dataset.x, oy: e.clientY - r.top - +bob.dataset.y, moved: 0, sx: e.clientX, sy: e.clientY };
         try { bob.setPointerCapture(e.pointerId); } catch (_) {}
         bob.classList.add('held');
       });
@@ -607,7 +682,7 @@
         if (!drag || e.pointerId !== drag.id) return;
         const r = el.getBoundingClientRect();
         drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy));
-        if (drag.moved > 6) place(e.clientX - r.left + el.scrollLeft - drag.ox, e.clientY - r.top - drag.oy);
+        if (drag.moved > 6) place(e.clientX - r.left - drag.ox, e.clientY - r.top - drag.oy);
       });
       const drop = (e) => {
         if (!drag || e.pointerId !== drag.id) return;
@@ -617,7 +692,7 @@
         // the day under him wins
         const x = +bob.dataset.x;
         let best = 0, bd = Infinity;
-        cells().forEach((d, j) => { const m = Math.abs(d.offsetLeft + d.offsetWidth / 2 - x); if (m < bd) { bd = m; best = j; } });
+        cells().forEach((d, j) => { const m = Math.abs(spot(j).x - x); if (m < bd) { bd = m; best = j; } });
         busy = true; goal = best;
         const s = spot(best);
         arc(s.x, s.y, 300, 24).then(() => { busy = false; land(best); });
@@ -639,7 +714,17 @@
       if (b) b.focus({ preventScroll: true });
     });
     let rt = 0;
-    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!busy && at >= 0) { const s = spot(at); place(s.x, s.y); } }, 120); });
+    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { dress(); if (!busy && at >= 0) { const s = spot(at); place(s.x, s.y); } }, 120); });
+
+    // on phones, swipe the big card sideways for the next or previous day
+    let sw = null;
+    el.addEventListener('touchstart', (e) => { const t = e.touches[0]; sw = e.target.closest('.item') && e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+    el.addEventListener('touchend', (e) => {
+      if (!sw) return;
+      const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+      sw = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) hopTo(Math.max(0, Math.min(rows.length - 1, (goal >= 0 ? goal : at) + (dx < 0 ? 1 : -1))));
+    }, { passive: true });
 
     function tick() {
       const now = new Date(), ti = (now.getDay() + 6) % 7;

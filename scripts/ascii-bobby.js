@@ -35,10 +35,7 @@
     if(look==='holo'){const g=((px/W)*16+(py/H)*9+yaw*28+(c.mk?7:0))%24;return RAMPC[(g+24)%24|0][lv]}
     const g=Math.max(0,Math.min(23,((py-by)/(H*.8)+.5)*23+(c.mk?3:0)|0));return RAMPC[g][lv]}
   window.setBobbyLook=(name)=>{if(!LOOKS.includes(name))return;look=name;
-    setPal(name==='neon'?5:0);document.querySelectorAll('[data-look]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===look));
-    const sel=document.getElementById('look');if(sel)sel.value=look};
-  // the "Bobby" dropdown on the home page picks one of the looks
-  {const sel=document.getElementById('look');if(sel){sel.value=look;sel.addEventListener('change',()=>window.setBobbyLook(sel.value))}}
+    setPal(name==='neon'?5:0);document.querySelectorAll('[data-look]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===look))};
   const mix=(a,b,t)=>a.map((v,k)=>v+(b[k]-v)*t),css=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
 
   function setPal(i){P=PALS[i];const r=document.documentElement.style;
