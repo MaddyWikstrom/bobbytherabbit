@@ -11,20 +11,15 @@
   'use strict';
 
   const CART_KEY = 'bobby-cart-items'; // same key as the previous cart, so saved carts carry over
-  const CACHE_KEY = 'bobby-products-v2';
+  const CACHE_KEY = 'bobby-products-v5'; // v5: prices and names straight from Shopify, new merch first
   const CACHE_MS = 5 * 60 * 1000;
   const SHOPIFY_DOMAIN = 'mfdkk3-7g.myshopify.com';
-
-  // Storefront sale carried over from the previous site: 12% off these garment types.
-  const SALE_PERCENT = 12;
-  const SALE_TYPES = ['hoodie', 'sweatshirt', 'sweatpants'];
 
   const CATEGORIES = [
     { id: 'hoodies', label: 'Hoodies', test: /hoodie/i },
     { id: 'sweatshirts', label: 'Sweatshirts', test: /sweatshirt/i },
     { id: 'tees', label: 'Tees', test: /t-?shirt|tee\b/i },
     { id: 'joggers', label: 'Joggers', test: /jogger|sweatpants/i },
-    { id: 'outerwear', label: 'Windbreakers', test: /windbreaker|jacket/i },
     { id: 'beanies', label: 'Beanies', test: /beanie|hat\b/i },
   ];
 
@@ -35,11 +30,6 @@
     return hit ? hit.id : 'other';
   }
 
-  function saleFor(title) {
-    const t = title.toLowerCase();
-    return SALE_TYPES.some((type) => t.includes(type)) ? SALE_PERCENT : 0;
-  }
-
   function priorityOf(tags) {
     for (const tag of tags || []) {
       const m = /^priority:?(\d+)$/i.exec(tag);
@@ -48,8 +38,12 @@
     return 99;
   }
 
-  // "BUNGI X BOBBY RABBIT HARDWARE Unisex Hoodie" -> "Rabbit Hardware Unisex Hoodie"
+  // Older products carry shouty titles that get tidied:
+  // "BUNGI X BOBBY RABBIT HARDWARE Unisex Hoodie" -> "Rabbit Hardware Unisex Hoodie".
+  // Anything else is shown exactly as it is written in Shopify ("bald.", "HYSTM?").
+  const isLegacyTitle = (title) => /^\s*BUNGI X BOBBY\b/.test(title);
   function shortTitle(title) {
+    if (!isLegacyTitle(title)) return title.replace(/\s+/g, ' ').trim();
     const rest = title.replace(/^\s*bungi\s*x\s*bobby\s*/i, '').trim() || title;
     return rest.replace(/\b([A-Z]{2,})\b/g, (w) =>
       /^(XS|XL|XXL|\dXL)$/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase()
@@ -63,7 +57,7 @@
       return {
         id: v.id,
         title: v.title,
-        basePrice: Number(v.price.amount),
+        price: Number(v.price.amount),
         compareAt: v.compareAtPrice ? Number(v.compareAtPrice.amount) : null,
         available: v.availableForSale !== false,
         image: v.image?.url || null,
@@ -83,8 +77,10 @@
     const featured = node.featuredImage?.url;
     if (featured && !images.includes(featured)) images.unshift(featured);
 
-    const sale = saleFor(node.title);
-    const priced = variants.map((v) => ({ ...v, price: sale ? v.basePrice * (1 - sale / 100) : v.basePrice }));
+    // Prices are exactly what Shopify charges. A sale shows only when a variant has a
+    // compare-at price above its price in Shopify; basePrice is then that compare-at price.
+    const priced = variants.map((v) => ({ ...v, basePrice: v.compareAt > v.price ? v.compareAt : v.price }));
+    const sale = Math.max(0, ...priced.map((v) => Math.round((1 - v.price / v.basePrice) * 100)));
     const prices = priced.map((v) => v.price);
     const basePrices = priced.map((v) => v.basePrice);
 
@@ -93,6 +89,7 @@
       handle: node.handle,
       title: node.title,
       name: shortTitle(node.title),
+      tidyName: isLegacyTitle(node.title),
       category: categoryOf(node.title),
       description: node.description || '',
       descriptionHtml: node.descriptionHtml || '',
@@ -122,7 +119,9 @@
     return getJSON('/.netlify/functions/get-products').then((data) => {
       const list = (data.products || [])
         .map((e) => normalize(e.node || e))
-        .sort((a, b) => a.priority - b.priority || a.name.localeCompare(b.name));
+        // New merch first, the older "BUNGI X BOBBY …" pieces last; within each group,
+        // "priority:N" tags in Shopify come first, then A–Z.
+        .sort((a, b) => (a.tidyName === b.tidyName ? 0 : a.tidyName ? 1 : -1) || a.priority - b.priority || a.name.localeCompare(b.name));
       try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), list })); } catch (_) {}
       return list;
     });
@@ -258,6 +257,24 @@
     },
   };
 
+  // Bags saved before prices came straight from Shopify still hold the old site-side discount:
+  // bring every saved line to the price Shopify charges now.
+  products().then((list) => {
+    const byId = new Map();
+    list.forEach((p) => p.variants.forEach((v) => byId.set(v.id, { v, p })));
+    let changed = false;
+    items.forEach((i) => {
+      const hit = byId.get(i.shopifyVariantId || i.id);
+      if (!hit) return;
+      const { v, p } = hit;
+      if (i.price !== v.price || i.originalPrice !== v.basePrice) {
+        Object.assign(i, { price: v.price, originalPrice: v.basePrice, hasDiscount: p.sale > 0, discountPercentage: p.sale || null });
+        changed = true;
+      }
+    });
+    if (changed) commit();
+  }).catch(() => {});
+
   // Keep several open tabs in step.
   window.addEventListener('storage', (e) => {
     if (e.key === CART_KEY) { items = load(); listeners.forEach((fn) => fn(cart)); }
@@ -267,5 +284,5 @@
     if (e.persisted) { items = load(); listeners.forEach((fn) => fn(cart)); }
   });
 
-  window.BobbyStore = { products, product, imagesForColor, findVariant, cart, money, CATEGORIES, SALE_PERCENT };
+  window.BobbyStore = { products, product, imagesForColor, findVariant, cart, money, CATEGORIES };
 })();
