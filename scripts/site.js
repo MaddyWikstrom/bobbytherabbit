@@ -15,9 +15,10 @@
   const catLabel = (id) => (S.CATEGORIES.find((c) => c.id === id) || {}).label || '';
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  // Display names: drop filler words, even out the capitals ("t-shirt" / "T-Shirt" both come from Shopify)
-  const nice = (p) => p.name.replace(/\b(unisex|organic)\b\s*/gi, '').replace(/\s+/g, ' ').trim()
-    .replace(/(^|\s)[a-z]/g, (c) => c.toUpperCase()).replace(/\bt-?shirt/gi, 'T-Shirt');
+  // Display names: older shouty titles drop filler words and even out the capitals;
+  // newer titles are shown exactly as written in Shopify.
+  const nice = (p) => (p.tidyName === false ? p.name : p.name.replace(/\b(unisex|organic)\b\s*/gi, '').replace(/\s+/g, ' ').trim()
+    .replace(/(^|\s)[a-z]/g, (c) => c.toUpperCase()).replace(/\bt-?shirt/gi, 'T-Shirt'));
   const nm = (p) => esc(nice(p)).replace(/\S+-\S+/g, '<span class="nb">$&</span>');
   const priceHtml = (p) => (p.sale ? '<s>' + S.money(p.basePrice) + '</s><b class="now">' + S.money(p.price) + '</b>' : S.money(p.price));
 
@@ -138,6 +139,69 @@
   const FG = [255, 255, 255], SH = [143, 178, 255], AC = [253, 145, 204], PK = [150, 62, 128], DK0 = [3, 15, 54], DK1 = [38, 78, 178], DIM = [22, 62, 160];
 
   // src: a loaded, CORS-clean image. Returns { cv, opaque } or null if the pixels can't be read.
+  // True when nearly all of the picture's outer edge is white: a mockup on a plain white backdrop.
+  function whiteEdges(d, w, h, min) {
+    let white = 0, all = 0;
+    const at = (x, y) => { const i = (y * w + x) * 4; all++; if (d[i] >= min && d[i + 1] >= min && d[i + 2] >= min) white++; };
+    for (let x = 0; x < w; x++) { at(x, 0); at(x, h - 1); }
+    for (let y = 1; y < h - 1; y++) { at(0, y); at(w - 1, y); }
+    return white / all > 0.9;
+  }
+
+  // Removes a plain white backdrop: only the white that reaches the picture's edge goes, so white
+  // garments and white in a print stay. Swaps the <img> to the cut-out; resolves when it is shown.
+  const cutCache = new Map();
+  function clearWhite(img) {
+    const key = img.currentSrc || img.src;
+    if (!img.naturalWidth || img.dataset.cut) return Promise.resolve(false);
+    let job = cutCache.get(key);
+    if (!job) {
+      job = new Promise((resolve) => {
+        const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const c = cv.getContext('2d', { willReadFrequently: true });
+        let data;
+        try { c.drawImage(img, 0, 0, w, h); data = c.getImageData(0, 0, w, h); } catch (_) { resolve(null); return; }
+        const d = data.data;
+        if (!whiteEdges(d, w, h, 244)) { resolve(null); return; }
+        const n = w * h, bg = new Uint8Array(n), stack = new Int32Array(n);
+        const pale = (p) => d[p * 4] >= 248 && d[p * 4 + 1] >= 248 && d[p * 4 + 2] >= 248;
+        let top = 0;
+        const seed = (p) => { if (!bg[p]) { bg[p] = 1; stack[top++] = p; } };
+        for (let x = 0; x < w; x++) for (let r = 0; r < 3; r++) { seed(r * w + x); seed((h - 1 - r) * w + x); }   // the outer few pixels count as backdrop
+        for (let y = 0; y < h; y++) for (let r = 0; r < 3; r++) { seed(y * w + r); seed(y * w + w - 1 - r); }
+        while (top) {
+          const p = stack[--top], x = p % w;
+          if (x > 0 && !bg[p - 1] && pale(p - 1)) { bg[p - 1] = 1; stack[top++] = p - 1; }
+          if (x < w - 1 && !bg[p + 1] && pale(p + 1)) { bg[p + 1] = 1; stack[top++] = p + 1; }
+          if (p >= w && !bg[p - w] && pale(p - w)) { bg[p - w] = 1; stack[top++] = p - w; }
+          if (p < n - w && !bg[p + w] && pale(p + w)) { bg[p + w] = 1; stack[top++] = p + w; }
+        }
+        for (let p = 0; p < n; p++) {
+          if (bg[p]) { d[p * 4 + 3] = 0; continue; }
+          const x = p % w;                                  // soften the rim so no white halo shows on the blue
+          const touching = (x > 0 && bg[p - 1]) + (x < w - 1 && bg[p + 1]) + (p >= w && bg[p - w]) + (p < n - w && bg[p + w]);
+          if (touching) d[p * 4 + 3] = touching > 1 ? 60 : 150;
+        }
+        c.putImageData(data, 0, 0);
+        cv.toBlob((b) => resolve(b ? URL.createObjectURL(b) : null), 'image/png');
+      });
+      cutCache.set(key, job);
+    }
+    return job.then((url) => {
+      if (!url) return false;
+      return new Promise((resolve) => {
+        const done = () => resolve(true);
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+        img.dataset.cut = '1';
+        img.removeAttribute('srcset');
+        img.src = url;
+      });
+    });
+  }
+
   function ascii(src, w, h, fill) {
     if (!w || !h || !src.naturalWidth) return null;
     const dpr = Math.min(devicePixelRatio || 1, 1.5);
@@ -152,7 +216,10 @@
     let d;
     try { x.drawImage(src, (cols - dw) / 2, (rows - dh) / 2, dw, dh); d = x.getImageData(0, 0, cols, rows).data; } catch (_) { return null; }
     const mid = (Math.floor(rows / 2) * cols) * 4;
-    const opaque = d[mid + 3] > 200 && d[mid + (cols - 1) * 4 + 3] > 200 && d[(Math.floor(cols / 2)) * 4 + 3] > 200;
+    let opaque = d[mid + 3] > 200 && d[mid + (cols - 1) * 4 + 3] > 200 && d[(Math.floor(cols / 2)) * 4 + 3] > 200;
+    // A product shot on plain white (most print-on-demand mockups) is cut out rather than framed.
+    const whiteBg = opaque && whiteEdges(d, cols, rows, 244);
+    if (whiteBg) opaque = false;
     const cv = document.createElement('canvas');
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     const c = cv.getContext('2d');
@@ -164,6 +231,7 @@
     for (let y = 0; y < rows; y++) for (let xx = 0; xx < cols; xx++) {
       const i = (y * cols + xx) * 4;
       if (d[i + 3] < 90) continue;
+      if (whiteBg && d[i] > 244 && d[i + 1] > 244 && d[i + 2] > 244) continue;
       const R = d[i], G = d[i + 1], B = d[i + 2], L = (R * 0.3 + G * 0.59 + B * 0.11) / 255;
       const mx = Math.max(R, G, B), sat = mx ? (mx - Math.min(R, G, B)) / mx : 0;
       let col, den;
@@ -176,7 +244,7 @@
       c.fillStyle = `rgb(${col[0] >> 3 << 3},${col[1] >> 3 << 3},${col[2] >> 3 << 3})`;
       c.fillText(ch, (xx + 0.5) * sx, (y + 0.5) * sy);
     }
-    return { cv, opaque };
+    return { cv, opaque, whiteBg };
   }
 
   // shot: a .shot element holding the real <img>. o.url: the photo. o.from: an already-loaded small image to draw from.
@@ -188,15 +256,26 @@
       img.src = img.dataset.src;
       img.removeAttribute('data-src'); img.removeAttribute('data-srcset');
     }
-    if (still) { shot.classList.add('done'); return; }
-    let t0 = 0, drawn = false, loaded = img.complete && img.naturalWidth > 0, gone = false;
+    if (still) {
+      const cut = () => clearWhite(img).finally(() => shot.classList.add('done'));
+      if (img.complete && img.naturalWidth) cut(); else img.addEventListener('load', cut, { once: true });
+      return;
+    }
+    let t0 = 0, drawn = false, loaded = img.complete && img.naturalWidth > 0, gone = false, cutting = false;
     const finish = () => {
       if (gone || !shot.isConnected) return;
       gone = true;
       shot.classList.add('dev');
       setTimeout(() => { const c = $('canvas', shot); if (c) c.remove(); shot.classList.add('done'); }, 820);
     };
-    const go = () => { if (drawn && loaded) setTimeout(finish, Math.max(0, (o.min || 420) - (performance.now() - t0))); };
+    const go = () => {
+      if (!drawn || !loaded) return;
+      if (cutting !== 'done') {                         // cut a white backdrop first (no-op for other photos)
+        if (!cutting) { cutting = true; clearWhite(img).finally(() => { cutting = 'done'; go(); }); }
+        return;
+      }
+      setTimeout(finish, Math.max(0, (o.min || 420) - (performance.now() - t0)));
+    };
     if (!loaded) {
       img.addEventListener('load', () => { loaded = true; go(); }, { once: true });
       img.addEventListener('error', () => { loaded = true; go(); }, { once: true });
