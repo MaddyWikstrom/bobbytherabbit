@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="/assets/bobby/real-sit.webp" fetchpriority="high">
 <link rel="preload" as="fetch" href="/.netlify/functions/get-products" crossorigin="anonymous">
-<link rel="stylesheet" href="/styles/site.css?v=30">
+<link rel="stylesheet" href="/styles/site.css?v=35">
 </head>
 <body data-page="home">
 <div class="sky" aria-hidden="true"><canvas id="sky"></canvas><div class="torch"><canvas id="sky-hot"></canvas></div></div>
@@ -31,12 +31,27 @@
       <h1 class="sr">Bungi x Bobby</h1>
       <span class="word w1" aria-hidden="true">bung<span class="i">i</span></span><span class="word w2" aria-hidden="true">bobby</span>
       <span class="cue" aria-hidden="true">↓</span>
+      <label class="looks">
+        <span>Bobby</span>
+        <select id="look" aria-label="Choose how Bobby looks">
+          <option value="classic">Classic</option>
+          <option value="holo">Holo</option>
+          <option value="sunset">Sunset</option>
+          <option value="neon">Neon</option>
+        </select>
+      </label>
     </section>
     <section class="finds" aria-label="From the shop">
       <div class="scatter" id="scatter"></div>
       <a class="all" href="/products.html">Shop all<sup id="all-n"></sup><span class="arrow">→</span></a>
     </section>
   </div>
+  <section class="week" id="week" aria-labelledby="week-h" hidden>
+    <div class="week-top">
+      <h2 class="week-h" id="week-h">Days of the week collection<sup>7</sup></h2>
+    </div>
+    <ol class="days" id="days"></ol>
+  </section>
   <section class="about" id="bobby">
     <div class="about-copy">
       <h2>Bobby is a<img class="sitter" src="/assets/bobby/cut-sit.webp" alt="" loading="lazy" decoding="async" width="440" height="612"><br>real rabbit.</h2>
@@ -62,8 +77,8 @@
   </div>
   <a class="foot-word" href="/" aria-label="Bungi x Bobby, home">bungi<span class="x">×</span>bobby</a>
 </footer>
-<script src="/scripts/store.js?v=30"></script>
-<script src="/scripts/site.js?v=30"></script>
-<script src="/scripts/ascii-bobby.js?v=30"></script>
+<script src="/scripts/store.js?v=35"></script>
+<script src="/scripts/site.js?v=35"></script>
+<script src="/scripts/ascii-bobby.js?v=35"></script>
 </body>
 </html>

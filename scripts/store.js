@@ -11,7 +11,7 @@
   'use strict';
 
   const CART_KEY = 'bobby-cart-items'; // same key as the previous cart, so saved carts carry over
-  const CACHE_KEY = 'bobby-products-v7'; // v6: featured pieces, new merch first
+  const CACHE_KEY = 'bobby-products-v8'; // v6: featured pieces, new merch first
   const CACHE_MS = 5 * 60 * 1000;
   const SHOPIFY_DOMAIN = 'mfdkk3-7g.myshopify.com';
 
@@ -19,10 +19,10 @@
   // from Shopify by giving it the tag "featured".
   const FEATURED = [
     'f3nt-friday-cotton-t-shirt',
-    'hystm-cotton-t-shirt-1',            // "Have you seen this man?", black
+    'hystm-cotton-t-shirt',              // "Have you seen this man?", white
     'bald-sweatshirt',
     'hold-on-i-m-thinking-cotton-t-shirt',
-    'hystm-cotton-t-shirt',              // "Have you seen this man?", white: kept apart from the black one
+    'hystm-cotton-t-shirt-1',            // "Have you seen this man?", black: kept apart from the white one
   ];
 
   const CATEGORIES = [
