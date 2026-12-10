@@ -11,7 +11,7 @@
   'use strict';
 
   const CART_KEY = 'bobby-cart-items'; // same key as the previous cart, so saved carts carry over
-  const CACHE_KEY = 'bobby-products-v8'; // v6: featured pieces, new merch first
+  const CACHE_KEY = 'bobby-products-v10'; // v10: photos of the pieces being worn, first
   const CACHE_MS = 5 * 60 * 1000;
   const SHOPIFY_DOMAIN = 'mfdkk3-7g.myshopify.com';
 
@@ -24,6 +24,23 @@
     'hold-on-i-m-thinking-cotton-t-shirt',
     'hystm-cotton-t-shirt-1',            // "Have you seen this man?", black: kept apart from the white one
   ];
+
+  // Photos of the pieces being worn, kept with the site in assets/models/<handle>-worn.webp
+  // (Shopify holds the product shots). Each one leads its product's gallery.
+  // A colour means the photo shows only that colour, so it is left out for the others.
+  const WORN = {
+    'bald-cotton-t-shirt': null, 'bald-sweatshirt': null, 'biggie-cotton-t-shirt': null,
+    'bungi-x-bobby-logo-hoodie': null, 'bungi-x-bobby-logo-sweatshirt': null,
+    'dmnfoy-cotton-t-shirt': null, 'dmnfoy-cotton-t-shirt-v2': null,
+    'f3nt-friday-cotton-t-shirt': null, 'f3nt-friday-hoodie': null, 'f3nt-friday-sweatshirt': null,
+    'gerbil-cotton-t-shirt': 'Classic Black', 'gerbil-sweatshirt': null,
+    'hold-on-i-m-thinking-cotton-t-shirt': null, 'hystm-cotton-t-shirt': null, 'hystm-cotton-t-shirt-1': null,
+    'mitosis-monday-cotton-t-shirt': null, 'salmonella-sunday-cotton-t-shirt': null, 'sub-saturday-hoodie': null,
+    'tapeworm-thursday-cotton-t-shirt': null, 'termite-tuesday-cotton-t-shirt': null,
+    'weedwacker-wednesday-cotton-t-shirt': null, 'wide-load-cotton-t-shirt': null, 'wide-load-hoodie': null,
+    'wide-load-sweatshirt': null,
+  };
+  const wornPhoto = (handle) => (handle in WORN ? '/assets/models/' + handle + '-worn.webp' : null);
 
   const CATEGORIES = [
     { id: 'hoodies', label: 'Hoodies', test: /hoodie/i },
@@ -86,6 +103,8 @@
     const images = (node.images?.edges || []).map((e) => e.node.url);
     const featured = node.featuredImage?.url;
     if (featured && !images.includes(featured)) images.unshift(featured);
+    const worn = wornPhoto(node.handle);
+    if (worn) images.unshift(worn);
 
     // Prices are exactly what Shopify charges. A sale shows only when a variant has a
     // compare-at price above its price in Shopify; basePrice is then that compare-at price.
@@ -105,6 +124,8 @@
       descriptionHtml: node.descriptionHtml || '',
       image: featured || images[0] || '',
       images,
+      worn,
+      wornColor: WORN[node.handle] || null,
       options,
       variants: priced,
       sale,
@@ -178,7 +199,14 @@
       if (i > 0) hits.splice(i, 1);
       if (i !== 0) hits.unshift(variantImage);
     }
-    return hits.length ? hits : p.images;
+    const out = hits.length ? hits : p.images.slice();
+    // the photo of it being worn: only for its own colour, and always first
+    if (p.worn) {
+      const i = out.indexOf(p.worn);
+      if (i >= 0) out.splice(i, 1);
+      if (!p.wornColor || p.wornColor === color) out.unshift(p.worn);
+    }
+    return out;
   }
 
   function findVariant(p, selection) {
