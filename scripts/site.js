@@ -140,11 +140,14 @@
 
   // src: a loaded, CORS-clean image. Returns { cv, opaque } or null if the pixels can't be read.
   // True when nearly all of the picture's outer edge is white: a mockup on a plain white backdrop.
-  function whiteEdges(d, w, h, min) {
+  // Checks a ring a few pixels in from the edge: resized photos often get a faint grey line on the
+  // outermost pixels, which would otherwise hide a white backdrop.
+  function whiteEdges(d, w, h, min, inset = 0) {
+    const k = Math.min(inset, Math.floor(Math.min(w, h) / 4));
     let white = 0, all = 0;
     const at = (x, y) => { const i = (y * w + x) * 4; all++; if (d[i] >= min && d[i + 1] >= min && d[i + 2] >= min) white++; };
-    for (let x = 0; x < w; x++) { at(x, 0); at(x, h - 1); }
-    for (let y = 1; y < h - 1; y++) { at(0, y); at(w - 1, y); }
+    for (let x = k; x < w - k; x++) { at(x, k); at(x, h - 1 - k); }
+    for (let y = k + 1; y < h - 1 - k; y++) { at(k, y); at(w - 1 - k, y); }
     return white / all > 0.9;
   }
 
@@ -175,7 +178,7 @@
         let data;
         try { c.drawImage(full, 0, 0, w, h); data = c.getImageData(0, 0, w, h); } catch (_) { resolve(null); return; }
         const d = data.data;
-        if (!whiteEdges(d, w, h, 244)) { resolve(null); return; }
+        if (!whiteEdges(d, w, h, 244, 3)) { resolve(null); return; }
         const n = w * h, bg = new Uint8Array(n), stack = new Int32Array(n);
         const pale = (p) => d[p * 4] >= 248 && d[p * 4 + 1] >= 248 && d[p * 4 + 2] >= 248;
         let top = 0;
@@ -227,7 +230,8 @@
     return job.then((url) => {
       if (!url) return false;
       return new Promise((resolve) => {
-        const done = () => resolve(true);
+        // wait for the decode too, so the shirt is ready to paint when it is revealed
+        const done = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => resolve(true));
         img.addEventListener('load', done, { once: true });
         img.addEventListener('error', done, { once: true });
         img.dataset.cut = '1';
@@ -253,7 +257,7 @@
     const mid = (Math.floor(rows / 2) * cols) * 4;
     let opaque = d[mid + 3] > 200 && d[mid + (cols - 1) * 4 + 3] > 200 && d[(Math.floor(cols / 2)) * 4 + 3] > 200;
     // A product shot on plain white (most print-on-demand mockups) is cut out rather than framed.
-    const whiteBg = opaque && whiteEdges(d, cols, rows, 244);
+    const whiteBg = opaque && whiteEdges(d, cols, rows, 244, 1);
     if (whiteBg) opaque = false;
     const cv = document.createElement('canvas');
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
@@ -460,7 +464,192 @@
     const n = $('#all-n');
     if (n) n.textContent = list.length;
     wireShots(el);
+    weekStrip(fresh);
     stage.measure();
+  }
+
+  // The week as a calendar: one shirt per day, Monday to Sunday (each design is named for its day; a tee
+  // when the day has one). Today's date is circled and a line along the top fills as the week goes by.
+  // Bobby sits on top and is a toy: click or tap a day (or use the arrow keys) and he hops across the
+  // days to it; drag him and drop him on a day; poke him and he jumps on the spot.
+  const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  const MONTH = (d) => d.toLocaleString('en-US', { month: 'short' }).toLowerCase();
+  function weekStrip(list) {
+    const box = $('#week'), el = $('#days');
+    if (!box || !el) return;
+    const rows = DAYS.map((day, i) => {
+      const mine = list.filter((p) => new RegExp('\\b' + day + '\\b', 'i').test(p.name));
+      return { day, i, p: mine.find((p) => p.category === 'tees') || mine[0] };
+    }).filter((r) => r.p);
+    if (rows.length < 3) return;
+    let shownFor = '', at = -1, goal = -1, bob = null, busy = false, queued = -1, face = 1;
+    const cells = () => [...el.querySelectorAll('.day')];
+
+    function render() {
+      const now = new Date(), ti = (now.getDay() + 6) % 7;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ti);
+      shownFor = monday.toDateString() + ti;
+      el.innerHTML = rows.map(({ day, i, p }, k) => {
+        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+        const when = i < ti ? 'past' : i === ti ? 'today' : 'next';
+        const month = k === 0 || d.getDate() === 1 ? `<i>${MONTH(d)}</i>` : '';
+        return `<li class="day ${when}" style="--fill:${when === 'past' ? 1 : 0}">
+          <button type="button" class="hop" data-k="${k}" aria-label="Hop Bobby to ${day}">
+            <span class="bar"><b></b></span>
+            <span class="dh"><span class="dn">${day.slice(0, 3)}</span><span class="dd">${month}<b>${d.getDate()}</b></span></span>
+          </button>
+          ${item({ ...p, name: p.name.replace(/\s*-\s*Cotton T-Shirt\s*$/i, '') }, '(max-width: 900px) 62vw, 15vw')}</li>`;
+      }).join('') + '<li class="hopper" aria-hidden="true"><span class="bob-in"><img src="/assets/bobby/cut-sit.webp" alt="" width="440" height="612" draggable="false" decoding="async"></span></li>';
+      $('#week-h sup').textContent = rows.length;
+      box.hidden = false;
+      bob = $('.hopper', el);
+      wireShots(el);
+      wireBob();
+      const k = rows.findIndex((r) => r.i === ti);
+      at = -1; goal = -1;
+      requestAnimationFrame(() => { land(k >= 0 ? k : 0, false); tick(); });
+      // on phones the strip scrolls sideways: start it at today without moving the page
+      const t = $('.day.today', el);
+      if (t && el.scrollWidth > el.clientWidth) el.scrollLeft = t.offsetLeft - parseFloat(getComputedStyle(el).paddingLeft || 0);
+    }
+
+    // where Bobby stands on day k: the middle of its top line
+    function spot(k) {
+      const d = cells()[k];
+      if (!d) return { x: 0, y: 0 };
+      const bar = $('.bar', d);
+      return { x: d.offsetLeft + d.offsetWidth / 2, y: d.offsetTop + bar.offsetTop };
+    }
+    const place = (x, y) => { bob.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; bob.dataset.x = x; bob.dataset.y = y; };
+
+    function land(k, show = true) {
+      at = k;
+      const s = spot(k);
+      place(s.x, s.y);
+      cells().forEach((d, j) => d.classList.toggle('on', j === k));
+      if (!show) return;
+      const d = cells()[k];
+      d.classList.remove('landed'); void d.offsetWidth; d.classList.add('landed');
+      $('.bob-in', bob).animate([{ transform: 'scale(1.18,.8)' }, { transform: 'scale(.94,1.06)' }, { transform: 'scale(1,1)' }], { duration: 320, easing: 'ease-out' });
+      puff(s.x, s.y);
+      const pad = parseFloat(getComputedStyle(el).paddingLeft || 0);
+      if (el.scrollWidth > el.clientWidth && (d.offsetLeft < el.scrollLeft + pad || d.offsetLeft + d.offsetWidth > el.scrollLeft + el.clientWidth)) {
+        el.scrollTo({ left: d.offsetLeft - pad, behavior: 'smooth' });
+      }
+    }
+
+    // a little burst of text characters where he lands
+    function puff(x, y) {
+      if (still) return;
+      for (let n = 0; n < 7; n++) {
+        const c = document.createElement('span');
+        c.className = 'puff';
+        c.textContent = '·+*:.x'[n % 6];
+        const a = Math.PI * (1.05 + n / 6 * 0.9);
+        c.style.cssText = `left:${x}px;top:${y}px;--dx:${(Math.cos(a) * (26 + Math.random() * 22)).toFixed(0)}px;--dy:${(Math.sin(a) * (14 + Math.random() * 16)).toFixed(0)}px`;
+        el.appendChild(c);
+        c.addEventListener('animationend', () => c.remove());
+      }
+    }
+
+    // one hop through the air, from where he is to (x, y)
+    function arc(x, y, ms, height) {
+      const x0 = +bob.dataset.x, y0 = +bob.dataset.y;
+      if (x !== x0) { face = x < x0 ? -1 : 1; $('.bob-in', bob).style.setProperty('--face', face); }
+      const top = Math.min(y0, y) - height, frames = [];
+      for (let n = 0; n <= 12; n++) {
+        const t = n / 12, px = x0 + (x - x0) * t, py = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * top + t * t * y;
+        frames.push({ transform: `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)` });
+      }
+      const anim = bob.animate(frames, { duration: ms, easing: 'cubic-bezier(.35,0,.65,1)' });
+      // never wait on a stalled animation (a background tab can stop drawing frames)
+      return Promise.race([anim.finished.catch(() => {}), new Promise((r) => setTimeout(r, ms + 250))]).then(() => anim.cancel());
+    }
+
+    async function hopTo(k) {
+      if (k < 0 || k >= rows.length) return;
+      goal = k;
+      if (busy) { queued = k; return; }
+      busy = true;
+      const small = innerWidth <= 900;
+      if (still) land(k);
+      else if (k === at) {
+        await arc(+bob.dataset.x, +bob.dataset.y, 420, small ? 46 : 70);
+        land(k);
+      } else {
+        // one hop per day crossed, quicker when he has far to go
+        const dir = k > at ? 1 : -1, steps = Math.abs(k - at), ms = steps > 3 ? 210 : 290;
+        for (let j = at + dir; ; j += dir) {
+          const s = spot(j);
+          await arc(s.x, s.y, ms, small ? 34 : 54);
+          place(s.x, s.y);
+          if (j === k) break;
+          $('.bob-in', bob).animate([{ transform: 'scale(1.1,.88)' }, { transform: 'scale(1,1)' }], { duration: 120 });
+        }
+        land(k);
+      }
+      busy = false;
+      if (queued >= 0) { const q = queued; queued = -1; hopTo(q); }
+    }
+
+    function wireBob() {
+      // drag him around and drop him on a day; a tap without dragging makes him jump
+      let drag = null;
+      bob.addEventListener('pointerdown', (e) => {
+        if (busy) return;
+        e.preventDefault();
+        const r = el.getBoundingClientRect();
+        drag = { id: e.pointerId, ox: e.clientX - r.left + el.scrollLeft - +bob.dataset.x, oy: e.clientY - r.top - +bob.dataset.y, moved: 0, sx: e.clientX, sy: e.clientY };
+        try { bob.setPointerCapture(e.pointerId); } catch (_) {}
+        bob.classList.add('held');
+      });
+      bob.addEventListener('pointermove', (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const r = el.getBoundingClientRect();
+        drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy));
+        if (drag.moved > 6) place(e.clientX - r.left + el.scrollLeft - drag.ox, e.clientY - r.top - drag.oy);
+      });
+      const drop = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        bob.classList.remove('held');
+        const moved = drag.moved; drag = null;
+        if (moved <= 6) { hopTo(at); return; }
+        // the day under him wins
+        const x = +bob.dataset.x;
+        let best = 0, bd = Infinity;
+        cells().forEach((d, j) => { const m = Math.abs(d.offsetLeft + d.offsetWidth / 2 - x); if (m < bd) { bd = m; best = j; } });
+        busy = true; goal = best;
+        const s = spot(best);
+        arc(s.x, s.y, 300, 24).then(() => { busy = false; land(best); });
+      };
+      bob.addEventListener('pointerup', drop);
+      bob.addEventListener('pointercancel', drop);
+    }
+
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('.hop');
+      if (b) hopTo(+b.dataset.k);
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const k = Math.max(0, Math.min(rows.length - 1, (goal >= 0 ? goal : at) + (e.key === 'ArrowRight' ? 1 : -1)));
+      hopTo(k);
+      const b = $(`.hop[data-k="${k}"]`, el);
+      if (b) b.focus({ preventScroll: true });
+    });
+    let rt = 0;
+    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!busy && at >= 0) { const s = spot(at); place(s.x, s.y); } }, 120); });
+
+    function tick() {
+      const now = new Date(), ti = (now.getDay() + 6) % 7;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ti);
+      if (monday.toDateString() + ti !== shownFor) { render(); return; }   // past midnight: move the week on
+      const t = $('.day.today', el);
+      if (t) t.style.setProperty('--fill', ((now - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5).toFixed(4));
+    }
+    render();
+    setInterval(tick, 60000);
   }
 
   /* ---------- shop ---------- */
