@@ -11,9 +11,19 @@
   'use strict';
 
   const CART_KEY = 'bobby-cart-items'; // same key as the previous cart, so saved carts carry over
-  const CACHE_KEY = 'bobby-products-v5'; // v5: prices and names straight from Shopify, new merch first
+  const CACHE_KEY = 'bobby-products-v7'; // v6: featured pieces, new merch first
   const CACHE_MS = 5 * 60 * 1000;
   const SHOPIFY_DOMAIN = 'mfdkk3-7g.myshopify.com';
+
+  // Featured pieces lead the homepage and the shop, in this order. A product can also be featured
+  // from Shopify by giving it the tag "featured".
+  const FEATURED = [
+    'f3nt-friday-cotton-t-shirt',
+    'hystm-cotton-t-shirt-1',            // "Have you seen this man?", black
+    'bald-sweatshirt',
+    'hold-on-i-m-thinking-cotton-t-shirt',
+    'hystm-cotton-t-shirt',              // "Have you seen this man?", white: kept apart from the black one
+  ];
 
   const CATEGORIES = [
     { id: 'hoodies', label: 'Hoodies', test: /hoodie/i },
@@ -102,6 +112,8 @@
       priceMax: prices.length ? Math.max(...prices) : 0,
       basePrice: basePrices.length ? Math.min(...basePrices) : 0,
       priority: priorityOf(node.tags),
+      featured: FEATURED.includes(node.handle) ? FEATURED.indexOf(node.handle)
+        : (node.tags || []).some((t) => /^featured$/i.test(t)) ? FEATURED.length : -1,
       available: priced.some((v) => v.available),
     };
   }
@@ -114,14 +126,15 @@
 
   // Repeat visits show the saved catalogue instantly (up to a day old) and refresh it quietly
   // in the background once it is more than a few minutes old.
+  const rank = (p) => (p.featured >= 0 ? p.featured : p.tidyName ? 1000 : 100);
   let productsPromise = null;
   function fetchProducts() {
     return getJSON('/.netlify/functions/get-products').then((data) => {
       const list = (data.products || [])
         .map((e) => normalize(e.node || e))
-        // New merch first, the older "BUNGI X BOBBY …" pieces last; within each group,
+        // Featured first, then new merch, the older "BUNGI X BOBBY …" pieces last; within each group,
         // "priority:N" tags in Shopify come first, then A–Z.
-        .sort((a, b) => (a.tidyName === b.tidyName ? 0 : a.tidyName ? 1 : -1) || a.priority - b.priority || a.name.localeCompare(b.name));
+        .sort((a, b) => rank(a) - rank(b) || a.priority - b.priority || a.name.localeCompare(b.name));
       try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), list })); } catch (_) {}
       return list;
     });
