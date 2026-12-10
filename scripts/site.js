@@ -152,17 +152,28 @@
   // garments and white in a print stay. Swaps the <img> to the cut-out; resolves when it is shown.
   const cutCache = new Map();
   function clearWhite(img) {
-    const key = img.currentSrc || img.src;
     if (!img.naturalWidth || img.dataset.cut) return Promise.resolve(false);
+    // Work from a copy sharp enough for the space it fills (the browser may have picked a small one).
+    const need = Math.ceil((img.clientWidth || 360) * Math.min(devicePixelRatio || 1, 2));
+    const width = [720, 960, 1280, 1600].find((x) => x >= need) || 1600;
+    const key = (img.currentSrc || img.src).replace(/([?&])width=\d+/, '$1width=' + width);
     let job = cutCache.get(key);
     if (!job) {
-      job = new Promise((resolve) => {
-        const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
-        const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+      // naturalWidth of a srcset image is in CSS pixels, so read the real size from a plain copy
+      job = new Promise((ok) => {
+        const full = new Image();
+        full.crossOrigin = 'anonymous';
+        full.onload = () => ok(full);
+        full.onerror = () => ok(null);
+        full.src = key;
+      }).then((full) => new Promise((resolve) => {
+        if (!full || !full.naturalWidth) { resolve(null); return; }
+        const k = Math.min(1, 1600 / Math.max(full.naturalWidth, full.naturalHeight));
+        const w = Math.round(full.naturalWidth * k), h = Math.round(full.naturalHeight * k);
         const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
         const c = cv.getContext('2d', { willReadFrequently: true });
         let data;
-        try { c.drawImage(img, 0, 0, w, h); data = c.getImageData(0, 0, w, h); } catch (_) { resolve(null); return; }
+        try { c.drawImage(full, 0, 0, w, h); data = c.getImageData(0, 0, w, h); } catch (_) { resolve(null); return; }
         const d = data.data;
         if (!whiteEdges(d, w, h, 244)) { resolve(null); return; }
         const n = w * h, bg = new Uint8Array(n), stack = new Int32Array(n);
@@ -178,15 +189,39 @@
           if (p >= w && !bg[p - w] && pale(p - w)) { bg[p - w] = 1; stack[top++] = p - w; }
           if (p < n - w && !bg[p + w] && pale(p + w)) { bg[p + w] = 1; stack[top++] = p + w; }
         }
+        // The rim: pixels up to 2 steps from the backdrop are the garment blended with white. Each takes
+        // the colour of the garment just inside it, and is see-through in proportion to how much white
+        // it held, so a black shirt gets no pale outline.
+        const ring = new Uint8Array(n);                    // 1–2: steps from the backdrop
+        for (let step = 1; step <= 2; step++) {
+          for (let p = 0; p < n; p++) {
+            if (bg[p] || ring[p]) continue;
+            const x = p % w, near = (q) => bg[q] || ring[q] === step - 1 && ring[q] > 0;
+            if ((x > 0 && near(p - 1)) || (x < w - 1 && near(p + 1)) || (p >= w && near(p - w)) || (p < n - w && near(p + w))) ring[p] = step;
+          }
+        }
+        const lum = (q) => d[q * 4] * 0.3 + d[q * 4 + 1] * 0.59 + d[q * 4 + 2] * 0.11;
         for (let p = 0; p < n; p++) {
           if (bg[p]) { d[p * 4 + 3] = 0; continue; }
-          const x = p % w;                                  // soften the rim so no white halo shows on the blue
-          const touching = (x > 0 && bg[p - 1]) + (x < w - 1 && bg[p + 1]) + (p >= w && bg[p - w]) + (p < n - w && bg[p + w]);
-          if (touching) d[p * 4 + 3] = touching > 1 ? 60 : 150;
+          if (!ring[p]) continue;
+          const x = p % w, y = (p / w) | 0;
+          let ref = -1, refL = 256;
+          for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+            const xx = x + dx, yy = y + dy;
+            if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+            const q = yy * w + xx;
+            if (bg[q] || ring[q]) continue;
+            const L = lum(q);
+            if (L < refL) { refL = L; ref = q; }
+          }
+          if (ref < 0) { d[p * 4 + 3] = 0; continue; }       // a sliver with no garment behind it
+          const a = refL >= 250 ? 1 : Math.max(0, Math.min(1, (255 - lum(p)) / (255 - refL)));
+          d[p * 4] = d[ref * 4]; d[p * 4 + 1] = d[ref * 4 + 1]; d[p * 4 + 2] = d[ref * 4 + 2];
+          d[p * 4 + 3] = Math.round(a * 255);
         }
         c.putImageData(data, 0, 0);
         cv.toBlob((b) => resolve(b ? URL.createObjectURL(b) : null), 'image/png');
-      });
+      }));
       cutCache.set(key, job);
     }
     return job.then((url) => {
@@ -410,9 +445,16 @@
     el.innerHTML = '<p class="msg">Loading…</p>';
     const list = await loadProducts(el);
     if (!list) return;
-    // two from each type, so the page shows the range; the shop has the rest
-    const picks = [];
-    S.CATEGORIES.forEach((c) => picks.push(...list.filter((p) => p.category === c.id).slice(0, 2)));
+    // The featured pieces, then new merch from each type to show the range; the older
+    // "BUNGI X BOBBY …" pieces stay in the shop only.
+    const fresh = list.filter((p) => !p.tidyName);
+    const picks = fresh.filter((p) => p.featured >= 0);
+    for (let round = 0; picks.length < 8 && round < 4; round++) {
+      S.CATEGORIES.forEach((c) => {
+        const next = fresh.find((p) => p.category === c.id && !picks.includes(p));
+        if (next && picks.length < 8 && fresh.filter((p) => p.category === c.id && picks.includes(p)).length <= round) picks.push(next);
+      });
+    }
     if (!picks.length) picks.push(...list.slice(0, 8));
     el.innerHTML = picks.map((p) => item(p, '(max-width: 900px) 46vw, 32vw', ` data-cat="${p.category}"`)).join('');
     const n = $('#all-n');
