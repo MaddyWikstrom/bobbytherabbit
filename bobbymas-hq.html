@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Bobbymas HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Private dashboard for the 12 Days of Bobbymas.
+  On the website (/bobbymas-hq) it asks for the HQ password and reads entries and sales live through
+  /.netlify/functions/bobbymas-hq. The page itself holds no entry data. Opened as a file on your computer,
+  it works offline from the Netlify Forms CSV export. Winners and notes are saved in this browser.
+-->
+<style>
+:root{
+  --green:#0b3d2c; --green-2:#13573f; --green-soft:#e4efe8; --red:#c41f37; --red-soft:#fbe7ea; --gold:#f5c451; --gold-soft:#fdf3d6;
+  --paper:#fbf8f1; --card:#fff; --ink:#132019; --soft:#56655c; --line:#e3ddd0; --line-2:#efeadf;
+  --ok:#1f7a4a; --warn:#a86a00; --bad:#b3261e;
+  --display:"Bricolage Grotesque",system-ui,sans-serif; --body:"Inter Tight",system-ui,sans-serif;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 15px/1.45 var(--body)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--green-2)}
+.hidden{display:none!important}
+
+/* top bar */
+header.top{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;border-bottom:3px solid var(--red)}
+.top .in{max-width:1240px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.top h1{margin:0;font:800 22px/1 var(--display);letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.top h1 i{display:inline-block;width:15px;height:26px;background:#fff;-webkit-mask:url(/assets/brand/bobby-mark.svg) center/contain no-repeat;mask:url(/assets/brand/bobby-mark.svg) center/contain no-repeat}
+.top h1 b{color:var(--gold);font-weight:800}
+.clock{font:600 14px/1.3 var(--body);color:#cfe3d8}
+.clock strong{color:#fff;font-weight:700}
+.top .sp{flex:1}
+.rec{display:flex;align-items:center;gap:9px;font:600 14px var(--body);color:#fff;cursor:pointer;user-select:none;padding:7px 12px 7px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.25)}
+.rec input{appearance:none;width:34px;height:20px;border-radius:999px;background:rgba(255,255,255,.25);position:relative;margin:0;cursor:pointer;transition:background .2s}
+.rec input::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.rec input:checked{background:var(--red)}
+.rec input:checked::after{transform:translateX(14px)}
+nav.tabs{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{border:0;background:none;color:#cfe3d8;padding:10px 14px 12px;font:700 15px var(--body);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-3px;white-space:nowrap}
+nav.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--gold)}
+nav.tabs button:hover{color:#fff}
+nav.tabs .n{display:inline-block;min-width:20px;padding:1px 6px;margin-left:6px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;text-align:center}
+
+main{max-width:1240px;margin:0 auto;padding:28px 24px 80px}
+section.tab{display:none}
+section.tab.on{display:block}
+h2{font:800 28px/1.1 var(--display);letter-spacing:-.02em;margin:0 0 6px}
+h3{font:800 18px/1.2 var(--display);letter-spacing:-.01em;margin:0 0 12px}
+.lede{color:var(--soft);margin:0 0 22px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:900px){.g2,.g3{grid-template-columns:1fr}}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.tile .k{font:600 13px var(--body);color:var(--soft)}
+.tile .v{font:800 38px/1.05 var(--display);letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.tile .s{font:500 13px var(--body);color:var(--soft);margin-top:4px}
+.tile.hero{background:var(--green);border-color:var(--green);color:#fff}
+.tile.hero .k,.tile.hero .s{color:#cfe3d8}
+
+/* to-do */
+.todo{list-style:none;margin:0;padding:0}
+.todo li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line-2)}
+.todo li:first-child{border-top:0;padding-top:0}
+.todo .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--line)}
+.todo .dot.now{background:var(--red)} .todo .dot.soon{background:var(--gold)} .todo .dot.ok{background:var(--ok)}
+.todo b{font-weight:700}
+.todo small{display:block;color:var(--soft);font-size:13px}
+.todo button{margin-left:auto;flex:none}
+
+/* charts */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .axis{font:500 11px var(--body);fill:var(--soft)}
+.chart .val{font:700 11px var(--body);fill:var(--ink)}
+.chart .grid line{stroke:var(--line-2)}
+.chart .bar{fill:var(--green-2)}
+.chart .bar.today{fill:var(--red)}
+.chart .hit{fill:transparent;cursor:default}
+.chart .hit:hover + .bar,.chart g:hover .bar{opacity:.85}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font:600 12.5px/1.35 var(--body);padding:7px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s;z-index:5}
+.tip.on{opacity:1}
+.hbars{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.hbars li{display:grid;grid-template-columns:150px 1fr 44px;align-items:center;gap:10px;font-size:14px}
+.hbars .tr{height:12px;background:var(--line-2);border-radius:0 4px 4px 0}
+.hbars .fl{height:100%;background:var(--green-2);border-radius:0 4px 4px 0;min-width:2px}
+.hbars .fl.no{background:var(--soft)}
+.hbars .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.hbars .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* buttons, fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font:700 14px var(--body);cursor:pointer;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--soft)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri:hover{background:#a81a2f}
+.btn.grn{background:var(--green);border-color:var(--green);color:#fff}
+.btn.big{padding:15px 26px;font-size:17px;border-radius:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label.f{display:grid;gap:5px;font:600 13px var(--body);color:var(--soft)}
+label.f input,label.f select,label.f textarea,input.in,select.in,textarea.in{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;font:500 15px var(--body);color:var(--ink)}
+textarea{resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--green-2);outline-offset:2px}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;font:700 12.5px var(--body);white-space:nowrap;border:1px solid transparent}
+.pill svg{width:13px;height:13px;flex:none}
+.p-wait{background:#f1efe9;color:var(--soft)}
+.p-drawn{background:var(--gold-soft);color:#7a5200;border-color:#f0dca0}
+.p-msg{background:#e6eefc;color:#1f4fa8}
+.p-late{background:var(--red-soft);color:var(--bad)}
+.p-claim{background:var(--green-soft);color:var(--ok)}
+.p-ship{background:var(--green);color:#fff}
+.p-out{background:#f1efe9;color:var(--soft);text-decoration:line-through}
+.flag{display:inline-block;padding:1px 7px;border-radius:6px;font:700 11.5px var(--body);background:var(--red-soft);color:var(--bad);margin:1px 4px 1px 0}
+.flag.mild{background:var(--gold-soft);color:#7a5200}
+
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:700 12.5px var(--body);color:var(--soft);padding:11px 12px;border-bottom:1px solid var(--line);background:#fdfcf8;white-space:nowrap;position:sticky;top:0}
+td{padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover td{background:#fdfcf6}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+.muted{color:var(--soft)}
+.small{font-size:13px}
+
+/* draw */
+.days12{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-bottom:18px}
+@media (max-width:900px){.days12{grid-template-columns:repeat(6,1fr)}}
+.days12 button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;cursor:pointer;text-align:center;font:700 13px/1.2 var(--body)}
+.days12 button small{display:block;font:500 11.5px var(--body);color:var(--soft)}
+.days12 button.done{background:var(--green-soft);border-color:#bcd8c6}
+.days12 button.live{background:var(--gold-soft);border-color:#f0dca0}
+.days12 button[aria-pressed=true]{outline:2.5px solid var(--red);outline-offset:1px}
+.stage{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+@media (max-width:900px){.stage{grid-template-columns:1fr}}
+.drum{background:var(--green);color:#fff;border-radius:var(--r);padding:28px;min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;position:relative;overflow:hidden}
+.drum .day{font:700 14px var(--body);color:var(--gold);letter-spacing:.02em}
+.drum .who{font:800 clamp(30px,5vw,52px)/1.05 var(--display);letter-spacing:-.025em;min-height:1.1em;word-break:break-word}
+.drum .who.rolling{color:#cfe3d8}
+.drum .meta{font:500 14px var(--body);color:#cfe3d8;max-width:46ch}
+.drum .pool{font:600 13px var(--body);color:#cfe3d8}
+.wcard dl{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:0 0 16px}
+.wcard dt{color:var(--soft);font-size:13px;font-weight:600;padding-top:2px}
+.wcard dd{margin:0;word-break:break-word}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start}
+.steps .c{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:800 12px var(--body);color:var(--soft)}
+.steps li.ok .c{background:var(--ok);border-color:var(--ok);color:#fff}
+.steps li.ok .c::before{content:"✓"}
+.steps li.ok .c span{display:none}
+.timer{font:800 15px var(--body);font-variant-numeric:tabular-nums}
+.timer.late{color:var(--bad)}
+.tpl{background:#fdfcf8;border:1px dashed var(--line);border-radius:10px;padding:12px;font:500 14px/1.5 var(--body);white-space:pre-wrap;margin:8px 0}
+.callout{border-left:4px solid var(--gold);background:var(--gold-soft);padding:10px 14px;border-radius:0 10px 10px 0;font-size:14px}
+.callout.red{border-color:var(--red);background:var(--red-soft)}
+.empty{padding:40px;text-align:center;color:var(--soft)}
+.empty b{display:block;color:var(--ink);font:800 20px var(--display);margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font:600 14px var(--body);opacity:0;transition:.2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.money{font-variant-numeric:tabular-nums}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.searchrow input{flex:1;min-width:220px}
+details.how summary{cursor:pointer;font-weight:700}
+details.how ol{margin:10px 0 0;padding-left:20px}
+details.how li{margin:4px 0}
+.drop{border:2px dashed var(--line);border-radius:var(--r);padding:26px;text-align:center;background:#fff;transition:.15s}
+.drop.over{border-color:var(--green-2);background:var(--green-soft)}
+.gate{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 80% at 50% 20%,#17603f,var(--green) 70%);display:grid;place-items:center;padding:24px}
+.gate form{width:min(380px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.gate h1{margin:0 0 4px;font:800 28px/1 var(--display);letter-spacing:-.02em;color:var(--green);display:flex;align-items:center;gap:10px}
+.gate h1 i{display:inline-block;width:16px;height:28px;background:var(--green);-webkit-mask:url(/assets/brand/bobby-mark.svg) center/contain no-repeat;mask:url(/assets/brand/bobby-mark.svg) center/contain no-repeat}
+.gate p{margin:0 0 18px;color:var(--soft);font-size:14px}
+.gate .err{color:var(--bad);font-weight:700;font-size:14px;min-height:20px;margin:8px 0 0}
+.livebar{display:flex;align-items:center;gap:8px;font:600 13px var(--body);color:#cfe3d8}
+.livebar .ld{width:8px;height:8px;border-radius:50%;background:#5bd38a;box-shadow:0 0 0 3px rgba(91,211,138,.25)}
+.livebar .ld.bad{background:var(--gold);box-shadow:0 0 0 3px rgba(245,196,81,.25)}
+.livebar button{border:1px solid rgba(255,255,255,.25);background:none;color:#fff;border-radius:999px;padding:5px 11px;font:700 12.5px var(--body);cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="gate hidden" id="gate">
+  <form id="gateForm" autocomplete="on">
+    <h1><i aria-hidden="true"></i>Bobbymas HQ</h1>
+    <p>Private. Enter the HQ password you set in Netlify.</p>
+    <input type="text" name="username" value="bobbymas-hq" autocomplete="username" class="hidden" aria-hidden="true" tabindex="-1">
+    <label class="f">Password <input type="password" id="pw" autocomplete="current-password" required></label>
+    <label class="row small" style="margin-top:12px;gap:8px;color:var(--soft);font-weight:600"><input type="checkbox" id="remember"> Keep me signed in on this device</label>
+    <button class="btn pri" style="width:100%;margin-top:16px" id="gateBtn">Open HQ</button>
+    <p class="err" id="gateErr" role="alert"></p>
+  </form>
+</div>
+<header class="top">
+  <div class="in">
+    <h1><i aria-hidden="true"></i>Bobbymas <b>HQ</b></h1>
+    <div class="clock" id="clock"></div>
+    <div class="sp"></div>
+    <div class="livebar hidden" id="livebar"><span class="ld" id="ld"></span><span id="liveTxt"></span><button type="button" id="refresh">Refresh</button><button type="button" id="signout">Sign out</button></div>
+    <label class="rec" title="Hides emails, last names and addresses, so you can screen-record the draw for your story"><input type="checkbox" id="recMode"> Recording mode</label>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button role="tab" data-tab="draw">Today's draw</button>
+    <button role="tab" data-tab="winners">Winners<span class="n hidden" id="winBadge"></span></button>
+    <button role="tab" data-tab="entries">Entries</button>
+    <button role="tab" data-tab="rescues">Rescues &amp; money</button>
+    <button role="tab" data-tab="data">Data</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ OVERVIEW ============ -->
+<section class="tab on" id="t-overview">
+  <div id="noData" class="card empty hidden"><b>No entries yet</b><span id="noDataTxt">Go to <a href="#" data-go="data">Data</a> and drop in the export from Netlify. It takes about a minute.</span></div>
+  <div class="tiles">
+    <div class="tile hero"><div class="k">People entered</div><div class="v" id="sPeople">0</div><div class="s" id="sPeopleS">&nbsp;</div></div>
+    <div class="tile"><div class="k">New in the last 24 hours</div><div class="v" id="sNew">0</div><div class="s" id="sNewS">&nbsp;</div></div>
+    <div class="tile"><div class="k">Can win (eligible country)</div><div class="v" id="sElig">0</div><div class="s" id="sEligS">&nbsp;</div></div>
+    <div class="tile"><div class="k">Winners claimed</div><div class="v" id="sWon">0<span class="muted" style="font-size:22px"> / 12</span></div><div class="s" id="sWonS">&nbsp;</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>What needs doing</h3><ul class="todo" id="todo"></ul></div>
+    <div class="card"><h3>New entries per day</h3><div class="chart" id="perDay"></div><p class="small muted" style="margin:10px 0 0">Days run 3pm to 3pm ET, the same as the draws. Red is the current day.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Where people live</h3><ul class="hbars" id="countries"></ul></div>
+    <div class="card"><h3>Rescues people suggested</h3><ul class="hbars" id="suggested"></ul><p class="small muted" style="margin:12px 0 0">Spelling is matched loosely. Pick from these in <a href="#" data-go="rescues">Rescues</a>.</p></div>
+  </div>
+</section>
+
+<!-- ============ DRAW ============ -->
+<section class="tab" id="t-draw">
+  <h2>Today's draw</h2>
+  <p class="lede">Draw at 3pm ET. Everyone who entered by 2:59pm ET that day and hasn't been drawn before is in, one entry each. Turn on Recording mode before you screen-record it.</p>
+  <div class="days12" id="days12"></div>
+  <div class="stage">
+    <div class="drum" id="drum">
+      <div class="day" id="dDay"></div>
+      <div class="who" id="dWho">Ready</div>
+      <div class="meta" id="dMeta"></div>
+      <button class="btn pri big" id="drawBtn">Draw the winner</button>
+      <div class="pool" id="dPool"></div>
+    </div>
+    <div class="card wcard" id="wcard">
+      <div class="empty" id="wEmpty"><b>No winner yet</b>Draw one and their details show up here.</div>
+      <div id="wBody" class="hidden">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px"><h3 style="margin:0" id="wTitle"></h3><span id="wPill"></span></div>
+        <dl id="wInfo"></dl>
+        <div id="wWarn"></div>
+        <ul class="steps" id="wSteps"></ul>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="claimCard" style="margin-top:16px">
+    <h3>Their prize</h3>
+    <div class="grid g3">
+      <label class="f">Shop piece <input id="cItem" list="products" placeholder="e.g. F3NT Friday hoodie"></label>
+      <label class="f">Size / colour <input id="cSize" placeholder="e.g. M, black"></label>
+      <label class="f">Mystery item <input id="cMystery" readonly></label>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <label class="f">Shipping address <textarea id="cAddr" rows="4" placeholder="Paste it from their reply"></textarea></label>
+      <div class="grid" style="align-content:start">
+        <label class="f">Tracking number <input id="cTrack" placeholder="Add it once it ships"></label>
+        <label class="f">Notes <textarea id="cNote" rows="2"></textarea></label>
+      </div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Messages to send</h3>
+      <div class="row"><select class="in" id="tplPick" style="max-width:280px">
+        <option value="email">Email to the winner</option><option value="dm">Instagram DM</option><option value="story">Story announcement</option><option value="canada">Canada question</option><option value="nudge">Reminder after 24 hours</option><option value="shipped">Shipped message</option></select>
+        <button class="btn" id="tplCopy">Copy</button></div>
+      <div class="tpl" id="tplText"></div>
+    </div>
+    <div class="card"><h3>History for this day</h3><div id="dayHist" class="small"></div></div>
+  </div>
+</section>
+
+<!-- ============ WINNERS ============ -->
+<section class="tab" id="t-winners">
+  <h2>Winners</h2>
+  <p class="lede">All 12 days. Click a day to open it. The shipping export has addresses, for making labels.</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn" id="expWinners">Download winners + addresses (CSV)</button></div>
+  <div class="tw"><table><thead><tr><th>Day</th><th>Draw</th><th>Winner</th><th>Country</th><th>Status</th><th>Reply by</th><th>Prize</th><th>Mystery</th><th>Tracking</th></tr></thead><tbody id="winRows"></tbody></table></div>
+</section>
+
+<!-- ============ ENTRIES ============ -->
+<section class="tab" id="t-entries">
+  <h2>Entries</h2>
+  <p class="lede">One row per person. Someone who entered twice (same email or same Instagram) is merged into one row and still has one entry. Flags are only hints; you decide.</p>
+  <div class="searchrow">
+    <input class="in" id="q" placeholder="Search name, email, Instagram, country">
+    <select class="in" id="fFilter" style="max-width:240px"><option value="">Everyone</option><option value="flag">Has a flag</option><option value="inel">Can't win (country)</option><option value="dq">Removed by you</option><option value="drawn">Already drawn</option></select>
+  </div>
+  <div class="tw" style="max-height:70vh;overflow:auto"><table><thead><tr><th>#</th><th>Entered (ET)</th><th>Name</th><th>Email</th><th>Instagram</th><th>Country</th><th>Rescue they'd pick</th><th>Flags</th><th></th></tr></thead><tbody id="entRows"></tbody></table></div>
+  <p class="small muted" id="entFoot"></p>
+</section>
+
+<!-- ============ RESCUES ============ -->
+<section class="tab" id="t-rescues">
+  <h2>Rescues &amp; money</h2>
+  <p class="lede">$50 to each of 12 rescues no matter what, plus 10% of merch sales from Dec 13 to Dec 24 split evenly. Sales means what people paid for merch, not shipping, tax or refunded orders. Pay by Jan 1, 2027.</p>
+  <div class="tiles">
+    <div class="tile"><div class="k">Merch sales, Dec 13–24</div><div class="v" style="display:flex;align-items:baseline;gap:4px">$<input id="sales" class="in" type="number" min="0" step="0.01" placeholder="0" style="font:800 32px var(--display);border:0;padding:0;width:100%;background:none"></div><div class="s">From Shopify: Analytics → Reports → Sales, minus shipping, tax and refunds</div></div>
+    <div class="tile"><div class="k">10% of sales</div><div class="v money" id="mTen">$0</div><div class="s">Split 12 ways</div></div>
+    <div class="tile hero"><div class="k">Each rescue gets</div><div class="v money" id="mEach">$50.00</div><div class="s" id="mEachS">$50 + $0.00</div></div>
+    <div class="tile"><div class="k">Total to give</div><div class="v money" id="mTotal">$600</div><div class="s" id="mDue"></div></div>
+  </div>
+  <div class="tw"><table><thead><tr><th>Day</th><th>Rescue or sanctuary</th><th>Website / Instagram</th><th>How to pay them</th><th>Status</th><th class="num">Amount</th><th>Receipt</th></tr></thead><tbody id="resRows"></tbody></table></div>
+  <p class="small muted" style="margin-top:10px">Tip: ask each rescue for a receipt or a thank-you you can screenshot. Posting them in January is what makes next year believable.</p>
+</section>
+
+<!-- ============ DATA ============ -->
+<section class="tab" id="t-data">
+  <h2>Data</h2>
+  <p class="lede">This page lives only on your computer and isn't part of the website. Entries come from Netlify, where only your login can see them. Everything you type here is saved in this browser.</p>
+  <div class="card hidden" id="liveCard" style="margin-bottom:16px"><h3>Live connection</h3><div id="liveInfo" class="small"></div></div>
+  <div class="grid g2">
+    <div class="card" id="fileCard">
+      <h3>1. Load the entries</h3>
+      <div class="drop" id="drop">
+        <p style="margin:0 0 12px"><b>Drop the Netlify CSV here</b><br><span class="muted small">or</span></p>
+        <label class="btn grn">Choose the file<input type="file" id="file" accept=".csv,text/csv" class="hidden"></label>
+      </div>
+      <p class="small muted" id="loadInfo" style="margin:12px 0 0"></p>
+      <details class="how" style="margin-top:14px"><summary>Where to get the file</summary><ol>
+        <li>Log in at app.netlify.com and open the bobbytherabbit site.</li>
+        <li>Go to <b>Forms</b> and click <b>bobbymas</b>.</li>
+        <li>Click <b>Download as CSV</b> (top right of the list).</li>
+        <li>Drop that file on this box. Do it again before each draw; a new file replaces the old list, and your winners and notes stay.</li>
+      </ol><p class="small muted">Netlify sorts obvious bot entries into a separate Spam list on its own (the page also has a hidden bot trap). Those never reach this file.</p></details>
+    </div>
+    <div class="card" id="buyCard">
+      <h3>Past buyers (ordered before Dec 13)</h3>
+      <div class="drop" id="bdrop">
+        <p style="margin:0 0 12px"><b>Drop the Shopify orders export here</b><br><span class="muted small">or</span></p>
+        <label class="btn grn">Choose the file<input type="file" id="bfile" accept=".csv,text/csv" class="hidden"></label>
+      </div>
+      <p class="small muted" id="bInfo" style="margin:12px 0 0"></p>
+      <details class="how" style="margin-top:14px"><summary>Where to get the file</summary><ol>
+        <li>In your Shopify admin, go to <b>Orders</b> and click <b>Export</b>.</li>
+        <li>Choose <b>All orders</b> and <b>CSV for Excel, Numbers, or other spreadsheet programs</b>, then <b>Export orders</b>.</li>
+        <li>Drop the file here once, after midnight on Dec 13 so every order before the cutoff is in it.</li>
+      </ol><p class="small muted">Only orders placed before Dec 13 (midnight ET) count. Cancelled and test orders are skipped, and each email is one person, however many orders they placed. The file stays on this computer; HQ only keeps what it needs for the draw.</p></details>
+    </div>
+    <div class="card">
+      <h3>2. Keep a copy</h3>
+      <p class="small muted" style="margin-top:0">Save a backup after each draw. If you clear your browser or switch computers, restore it here.</p>
+      <div class="row"><button class="btn grn" id="backup">Save a backup</button><label class="btn">Restore a backup<input type="file" id="restore" accept="application/json,.json" class="hidden"></label></div>
+      <h3 style="margin-top:24px">3. After it's over</h3>
+      <p class="small muted" style="margin-top:0">The rules promise entry details are deleted within 90 days of the end, so by <b>March 24, 2027</b>. Delete the export in Netlify (Forms → bobbymas → delete) and wipe this page.</p>
+      <div class="row"><button class="btn" id="expEntries">Download cleaned entry list</button><button class="btn" id="wipe" style="color:var(--bad)">Wipe everything here</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<datalist id="products"></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// On the website (or with ?live) the dashboard reads entries and sales live, behind the HQ password.
+const LIVE = (location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) || new URLSearchParams(location.search).has('live');
+
+// ---------- fixed facts from the rules ----------
+const TZ = 'America/New_York';
+const ELIGIBLE = ['Australia','Austria','Belgium','Canada','Czech Republic','Denmark','Finland','France','Germany','Hong Kong','Ireland','Israel','Italy','Japan','Malaysia','Netherlands','New Zealand','Norway','Poland','Portugal','Singapore','South Korea','Spain','Sweden','Switzerland','United Arab Emirates','United Kingdom','United States'];
+const ELIG = new Set(ELIGIBLE.map((c) => c.toLowerCase()));
+// December is EST (UTC-5): day d's draw is Dec (12+d) at 3pm ET
+const drawTime = (d) => new Date(Date.UTC(2026, 11, 12 + d, 20, 0, 0));
+const OPENS = new Date(Date.UTC(2026, 11, 12, 5, 0, 0)); // Dec 12, 12:00am ET
+const CLAIM_MS = 48 * 3600 * 1000;
+const PAY_BY = new Date(Date.UTC(2027, 0, 1, 5, 0, 0));
+const DISPOSABLE = /@(mailinator|guerrillamail|10minutemail|tempmail|temp-mail|yopmail|trashmail|sharklasers|getnada|dispostable|maildrop|throwawaymail|fakeinbox|mohmal|emailondeck|mintemail)\./i;
+
+// ---------- state ----------
+const KEY = 'bobbymas-hq-v1';
+const blank = () => ({ entries: [], buyers: [], loadedAt: null, fileName: '', days: Array.from({ length: 12 }, () => ({ draws: [] })), rescues: Array.from({ length: 12 }, () => ({ name: '', url: '', pay: '', status: 'none', receipt: '' })), sales: '', dq: {}, rec: false });
+let S;
+try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = blank(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Couldn’t save in this browser. Save a backup.'); } };
+
+// ---------- helpers ----------
+const fmtET = (d, o) => new Date(d).toLocaleString('en-US', Object.assign({ timeZone: TZ }, o));
+const dayLabel = (d) => fmtET(drawTime(d), { weekday: 'short', month: 'short', day: 'numeric' });
+const money = (n) => '$' + (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const normHandle = (h) => String(h || '').trim().toLowerCase().replace(/^@+/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/[/?#].*$/, '');
+const normEmail = (e) => String(e || '').trim().toLowerCase();
+const firstLast = (n) => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? p[0] + ' ' + p[p.length - 1][0].toUpperCase() + '.' : p[0] || ''; };
+const maskEmail = (e) => { const [u, d] = String(e).split('@'); return d ? (u[0] || '') + '•••@' + d : '•••'; };
+const dur = (ms) => { const neg = ms < 0; ms = Math.abs(ms); const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3); const s = h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : h ? `${h}h ${m}m` : `${m}m`; return neg ? s + ' ago' : s; };
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(() => el.classList.remove('on'), 2200); }
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); }
+const csvq = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+// fair random number 0..n-1 (no modulo bias), from the browser's crypto source
+function randInt(n) { const max = Math.floor(0x100000000 / n) * n, a = new Uint32Array(1); do crypto.getRandomValues(a); while (a[0] >= max); return a[0] % n; }
+
+// ---------- CSV ----------
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false;
+  text = text.replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter((r) => r.some((x) => x.trim() !== ''));
+}
+function entriesFromCSV(text) {
+  const rows = parseCSV(text);
+  if (rows.length < 2) throw new Error('That file has no entries in it.');
+  const head = rows[0].map((h) => h.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'));
+  const col = (...names) => { for (const n of names) { const i = head.findIndex((h) => h === n || h.startsWith(n)); if (i >= 0) return i; } return -1; };
+  const C = { name: col('name', 'full_name'), email: col('email'), country: col('country'), ig: col('instagram', 'instagram_handle', 'ig', 'handle'), rescue: col('charity', 'rescue'), at: col('created_at', 'submitted_at', 'date', 'created', 'timestamp'), id: col('id', 'submission_id') };
+  if (C.email < 0 || C.ig < 0) throw new Error('This doesn’t look like the bobbymas export (no email or Instagram column).');
+  const out = [];
+  rows.slice(1).forEach((r, i) => {
+    const g = (k) => (C[k] >= 0 ? (r[C[k]] || '').trim() : '');
+    let at = g('at'); let t = at ? new Date(at.replace(' UTC', 'Z').replace(/ /, 'T')) : null;
+    if (!t || isNaN(t)) t = at ? new Date(at) : null;
+    out.push({ id: g('id') || 'row' + (i + 1), at: t && !isNaN(t) ? t.toISOString() : null, name: g('name'), email: g('email'), country: g('country'), ig: g('ig'), rescue: g('rescue') });
+  });
+  return out;
+}
+
+// Shopify orders export: one row per line item; order fields sit on the order's first row
+const BUYERS_BEFORE = Date.parse('2026-12-13T05:00:00Z');
+const COUNTRY = { AU: 'Australia', AT: 'Austria', BE: 'Belgium', CA: 'Canada', CZ: 'Czech Republic', DK: 'Denmark', FI: 'Finland', FR: 'France', DE: 'Germany', HK: 'Hong Kong', IE: 'Ireland', IL: 'Israel', IT: 'Italy', JP: 'Japan', MY: 'Malaysia', NL: 'Netherlands', NZ: 'New Zealand', NO: 'Norway', PL: 'Poland', PT: 'Portugal', SG: 'Singapore', KR: 'South Korea', ES: 'Spain', SE: 'Sweden', CH: 'Switzerland', AE: 'United Arab Emirates', GB: 'United Kingdom', US: 'United States' };
+function buyersFromShopifyCSV(text) {
+  const rows = parseCSV(text);
+  if (rows.length < 2) throw new Error('That file has no orders in it.');
+  const head = rows[0].map((h) => h.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''));
+  const col = (n) => head.indexOf(n);
+  const C = { name: col('name'), email: col('email'), at: col('created_at'), cancelled: col('cancelled_at'), pay: col('payment_method'), ship: col('shipping_name'), bill: col('billing_name'), sc: col('shipping_country'), bc: col('billing_country') };
+  if (C.name < 0 || C.email < 0 || C.at < 0 || col('financial_status') < 0) throw new Error('This doesn’t look like a Shopify orders export (it needs Name, Email, Financial Status and Created at columns).');
+  const orders = new Map();
+  for (const r of rows.slice(1)) {
+    const id = (r[C.name] || '').trim(); if (!id) continue;
+    const o = orders.get(id) || {}; orders.set(id, o);
+    for (const k of Object.keys(C)) if (C[k] >= 0 && !o[k] && (r[C[k]] || '').trim()) o[k] = r[C[k]].trim();
+  }
+  const out = [], seen = new Set(); let late = 0, cancelled = 0, test = 0, noEmail = 0, repeat = 0;
+  for (const [id, o] of orders) {
+    const at = Date.parse((o.at || '').replace(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d(?::\d\d)?) ?([+-]\d\d):?(\d\d)$/, '$1T$2$3:$4'));
+    if (isNaN(at) || at >= BUYERS_BEFORE) { late++; continue; }
+    if (o.cancelled) { cancelled++; continue; }
+    if (/bogus|test/i.test(o.pay || '')) { test++; continue; }
+    if (!o.email) { noEmail++; continue; }
+    const raw = o.sc || o.bc || '', code = raw.toUpperCase();
+    if (seen.has(o.email.toLowerCase())) repeat++; else seen.add(o.email.toLowerCase());
+    out.push({ id: 'order:' + id, at: new Date(at).toISOString(), name: o.ship || o.bill || '', email: o.email, country: COUNTRY[code] || raw, ig: '', rescue: '', ip: '', src: 'order', order: id });
+  }
+  out.sort((a, b) => a.at.localeCompare(b.at));
+  return { entries: out, people: seen.size, skipped: { late, cancelled, test, noEmail }, repeat };
+}
+
+// ---------- people (entries merged by email or Instagram) ----------
+let PEOPLE = [], BYKEY = new Map();
+function buildPeople() {
+  // form entries plus past buyers (one per order before Dec 13); the same email is the same person
+  const ents = S.entries.concat(S.buyers || []).sort((a, b) => (a.at || '').localeCompare(b.at || ''));
+  const parent = ents.map((_, i) => i);
+  const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  const seen = new Map();
+  ents.forEach((e, i) => {
+    for (const k of ['e:' + normEmail(e.email), 'h:' + normHandle(e.ig)]) {
+      if (k.length < 3) continue;
+      if (seen.has(k)) parent[find(i)] = find(seen.get(k)); else seen.set(k, i);
+    }
+  });
+  const groups = new Map();
+  const ipCount = new Map();
+  ents.forEach((e, i) => { const r = find(i); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(e); });
+  PEOPLE = []; BYKEY = new Map();
+  for (const g of groups.values()) if (g[0].ip) ipCount.set(g[0].ip, (ipCount.get(g[0].ip) || 0) + 1);
+  for (const g of groups.values()) {
+    const forms = g.filter((x) => x.src !== 'order'), orders = g.filter((x) => x.src === 'order').map((x) => x.order);
+    const e = forms[0] || g[0];
+    const key = normEmail(e.email) ? 'e:' + normEmail(e.email) : 'h:' + normHandle(e.ig);
+    const handle = normHandle(e.ig);
+    const flags = [];
+    if (forms.length > 1) flags.push([`entered ${forms.length}×`, 'mild']);
+    const emails = new Set(g.map((x) => normEmail(x.email))), handles = new Set(forms.map((x) => normHandle(x.ig)));
+    if (emails.size > 1) flags.push([`${emails.size} different emails`, '']);
+    if (handles.size > 1) flags.push([`${handles.size} different handles`, '']);
+    if (forms.length && !/^[a-z0-9._]{1,30}$/.test(handle)) flags.push(['odd handle', '']);
+    if (orders.length) flags.push([forms.length ? 'also bought merch' : 'bought merch · email only', 'mild']);
+    if (DISPOSABLE.test(e.email)) flags.push(['throwaway email', '']);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.email)) flags.push(['bad email', '']);
+    const ipn = e.ip ? (ipCount.get(e.ip) || 0) : 0; if (ipn > 2) flags.push([`same internet connection as ${ipn - 1} others`, 'mild']);
+    const p = { key, first: e, all: g, handle, orders, at: g[0].at, eligible: ELIG.has((e.country || '').toLowerCase()), flags };
+    PEOPLE.push(p); BYKEY.set(key, p);
+  }
+}
+const isDQ = (p) => !!S.dq[p.key];
+// how to show someone: their handle, or their name if they only bought merch
+const who = (p) => (p.handle ? '@' + p.handle : `${shownName(p)} (buyer)`);
+const shownName = (p) => (S.rec ? firstLast(p.first.name) : p.first.name || '(no name)');
+const shownEmail = (p) => (S.rec ? maskEmail(p.first.email) : p.first.email);
+
+// ---------- draws ----------
+// statuses: drawn -> messaged -> claimed -> shipped, or out (forfeited)
+const activeDraw = (d) => { const ds = S.days[d - 1].draws; const x = ds[ds.length - 1]; return x && x.status !== 'out' ? x : null; };
+const everDrawn = () => { const s = new Set(); S.days.forEach((day) => day.draws.forEach((x) => s.add(x.key))); return s; };
+function poolFor(d) {
+  const cut = drawTime(d).getTime(), gone = everDrawn();
+  return PEOPLE.filter((p) => p.at && new Date(p.at).getTime() < cut && p.eligible && !isDQ(p) && !gone.has(p.key));
+}
+function currentDay() {
+  const now = Date.now();
+  for (let d = 1; d <= 12; d++) { const a = activeDraw(d); if (!a && now >= drawTime(d).getTime() - 3600e3) return d; if (a && (a.status === 'drawn' || a.status === 'messaged')) return d; }
+  for (let d = 1; d <= 12; d++) if (now < drawTime(d).getTime()) return d;
+  return 12;
+}
+let VIEWDAY = currentDay();
+
+const ICON = {
+  wait: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 1.5"/></svg>',
+  drawn: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.1l-3.9 2.2.9-4.3-3.2-3 4.3-.5z"/></svg>',
+  msg: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h12v8H2z"/><path d="M2 4l6 5 6-5"/></svg>',
+  late: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 2l6.5 11.5h-13z"/><path d="M8 6.5v3M8 11.5v.01"/></svg>',
+  claim: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
+  ship: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1.5 4h8v7h-8zM9.5 7h3l2 2v2h-5"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/></svg>',
+  out: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+};
+function statusPill(x, d) {
+  if (!x) return Date.now() < drawTime(d).getTime() ? `<span class="pill p-wait">${ICON.wait}Not yet</span>` : `<span class="pill p-late">${ICON.late}Needs drawing</span>`;
+  if (x.status === 'out') return `<span class="pill p-out">${ICON.out}Forfeited</span>`;
+  if (x.status === 'shipped') return `<span class="pill p-ship">${ICON.ship}Shipped</span>`;
+  if (x.status === 'claimed') return `<span class="pill p-claim">${ICON.claim}Claimed</span>`;
+  if (x.status === 'messaged') return Date.now() > x.messagedAt + CLAIM_MS ? `<span class="pill p-late">${ICON.late}48h is up</span>` : `<span class="pill p-msg">${ICON.msg}Waiting on reply</span>`;
+  return `<span class="pill p-drawn">${ICON.drawn}Drawn, not messaged</span>`;
+}
+
+// ---------- rendering ----------
+function renderClock() {
+  const now = new Date();
+  const d = currentDay(), t = drawTime(d).getTime() - now.getTime();
+  let s = `<strong>${fmtET(now, { weekday: 'short', hour: 'numeric', minute: '2-digit' })} ET</strong> · `;
+  if (now < OPENS) s += `entries open in ${dur(OPENS - now)}`;
+  else if (now > drawTime(12) && activeDraw(12)) s += 'all 12 draws done';
+  else s += t > 0 ? `day ${d} draw in ${dur(t)}` : `day ${d} draw is due`;
+  $('clock').innerHTML = s;
+}
+
+function renderOverview() {
+  const has = S.entries.length + (S.buyers || []).length > 0;
+  $('noData').classList.toggle('hidden', has);
+  const now = Date.now();
+  const elig = PEOPLE.filter((p) => p.eligible && !isDQ(p));
+  $('sPeople').textContent = PEOPLE.length.toLocaleString();
+  $('sPeopleS').textContent = has ? `${S.entries.length.toLocaleString()} form submissions${(S.buyers || []).length ? ` + ${S.buyers.length.toLocaleString()} past orders` : ''}` : 'Load the Netlify export';
+  const newOnes = PEOPLE.filter((p) => { if (!p.at) return false; const age = now - new Date(p.at); return age >= 0 && age < 864e5; }).length;
+  $('sNew').textContent = newOnes.toLocaleString();
+  $('sNewS').textContent = S.loadedAt ? (LIVE ? `live, updated ${dur(new Date(S.loadedAt) - now)}` : `as of the file you loaded ${dur(new Date(S.loadedAt) - now)}`) : ' ';
+  $('sElig').textContent = elig.length.toLocaleString();
+  $('sEligS').textContent = PEOPLE.length ? `${PEOPLE.length - elig.length} can’t win (country or removed)` : ' ';
+  const claimed = S.days.filter((_, i) => { const a = activeDraw(i + 1); return a && (a.status === 'claimed' || a.status === 'shipped'); }).length;
+  const shipped = S.days.filter((_, i) => { const a = activeDraw(i + 1); return a && a.status === 'shipped'; }).length;
+  $('sWon').innerHTML = `${claimed}<span class="muted" style="font-size:22px"> / 12</span>`;
+  $('sWonS').textContent = `${shipped} shipped`;
+
+  // to-do
+  const todo = [];
+  const cd = currentDay();
+  if (LIVE && LIVEERR.length) todo.unshift(['now', 'Fix the live connection', LIVEERR.join(' '), 'data']);
+  if (!LIVE && S.loadedAt && now - new Date(S.loadedAt) > 6 * 3600e3 && now < drawTime(12).getTime() + 3600e3) todo.push(['soon', 'Load a fresh export before the next draw', `The entries here are from ${dur(new Date(S.loadedAt) - now)}.`, 'data']);
+  if (!has && !LIVE) todo.push(['now', 'Load the entries from Netlify', 'Data tab, about a minute.', 'data']);
+  if (!(S.buyers || []).length && now < drawTime(1).getTime() + 3600e3 && (!LIVE || (LIVEINFO && LIVEINFO.buyers && LIVEINFO.buyers.plan))) todo.push(['now', 'Load past buyers before the first draw', 'Export your Shopify orders and drop the file in the Data tab. Your rules say they’re already entered.', 'data']);
+  for (let d = 1; d <= 12; d++) {
+    const a = activeDraw(d), due = drawTime(d).getTime();
+    if (!a && now >= due) todo.push(['now', `Draw day ${d} (${dayLabel(d)})`, `It was due ${dur(due - now)}.`, 'draw', d]);
+    else if (a && a.status === 'drawn') todo.push(['now', `Message the day ${d} winner`, 'Email and DM them, then mark it sent so the 48 hours start.', 'draw', d]);
+    else if (a && a.status === 'messaged') { const left = a.messagedAt + CLAIM_MS - now; todo.push([left < 0 ? 'now' : left < 12 * 3600e3 ? 'soon' : '', left < 0 ? `Day ${d}: 48 hours are up` : `Day ${d}: waiting on @${BYKEY.get(a.key)?.handle || '?'}`, left < 0 ? 'No reply means forfeit. Mark it and draw again.' : `${dur(left)} left to reply.`, 'draw', d]); }
+    else if (a && a.status === 'claimed') todo.push(['soon', `Ship day ${d}’s prize`, `${a.item || 'piece not set'}${a.size ? ', ' + a.size : ''} + mystery ${String(d).padStart(2, '0')}/12.`, 'draw', d]);
+  }
+  if (!todo.some((x) => x[3] === 'draw') && cd <= 12 && now < drawTime(cd).getTime()) todo.push(['', `Next draw: day ${cd}, ${dayLabel(cd)} at 3pm ET`, `In ${dur(drawTime(cd) - now)}. ${poolFor(cd).length} people in the pool so far.`, 'draw', cd]);
+  const picked = S.rescues.filter((r) => r.name.trim()).length, paid = S.rescues.filter((r) => r.status === 'paid' || r.status === 'receipt').length;
+  const rescueDay = Math.min(12, Math.max(1, cd));
+  if (picked < rescueDay && now > drawTime(1).getTime() - 864e5) todo.push(['soon', `Pick rescue #${picked + 1}`, `One is announced each day. ${picked} of 12 picked.`, 'rescues']);
+  if (now > drawTime(12).getTime() && paid < 12) todo.push([PAY_BY - now < 3 * 864e5 ? 'now' : 'soon', `Pay the rescues (${paid} of 12 done)`, `Due by Jan 1, 2027: ${dur(PAY_BY - now)} left. Enter the final sales total first.`, 'rescues']);
+  if (!todo.length) todo.push(['ok', 'Nothing waiting on you', 'Check back before 3pm ET.', null]);
+  $('todo').innerHTML = todo.map(([lvl, t, s, go, d]) => `<li><span class="dot ${lvl}"></span><div><b>${esc(t)}</b><small>${esc(s)}</small></div>${go ? `<button class="btn sm" data-go="${go}" ${d ? `data-day="${d}"` : ''}>Open</button>` : ''}</li>`).join('');
+
+  renderPerDay();
+  // countries
+  const cc = new Map(); PEOPLE.forEach((p) => { const c = p.first.country || '(blank)'; cc.set(c, (cc.get(c) || 0) + 1); });
+  const top = [...cc.entries()].sort((a, b) => b[1] - a[1]);
+  const shown = top.slice(0, 9), rest = top.slice(9).reduce((s, x) => s + x[1], 0);
+  if (rest) shown.push([`${top.length - 9} other ${top.length - 9 === 1 ? 'country' : 'countries'}`, rest]);
+  const max = Math.max(1, ...shown.map((x) => x[1]));
+  $('countries').innerHTML = shown.length ? shown.map(([c, n]) => `<li><span class="lab" title="${esc(c)}">${esc(c === 'Other' ? 'Somewhere else' : c)}</span><span class="tr"><span class="fl ${ELIG.has(c.toLowerCase()) || / other countr/.test(c) ? '' : 'no'}" style="width:${(n / max) * 100}%;display:block"></span></span><span class="n">${n}</span></li>`).join('') + (cc.get('Other') ? '<li class="small muted" style="display:block">Grey: can’t win (not one of the 28 countries).</li>' : '') : '<li class="muted">No entries yet.</li>';
+  // suggestions
+  const sg = suggestions();
+  const smax = Math.max(1, ...sg.map((x) => x.n));
+  $('suggested').innerHTML = sg.length ? sg.slice(0, 10).map((x) => `<li><span class="lab" title="${esc(x.label)}">${esc(x.label)}</span><span class="tr"><span class="fl" style="width:${(x.n / smax) * 100}%;display:block"></span></span><span class="n">${x.n}</span></li>`).join('') : '<li class="muted">No suggestions yet.</li>';
+}
+function suggestions() {
+  const m = new Map();
+  PEOPLE.forEach((p) => {
+    const raw = (p.first.rescue || '').trim(); if (!raw || /^(n\/?a|none|no|idk|-)$/i.test(raw)) return;
+    const k = raw.toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').replace(/\b(rabbit|bunny|rescue|sanctuary|inc|org|the)\b/g, '').replace(/\s+/g, ' ').trim() || raw.toLowerCase();
+    const cur = m.get(k) || { label: raw, n: 0 }; cur.n++; if (/[A-Z]/.test(raw) && !/[A-Z]/.test(cur.label)) cur.label = raw; m.set(k, cur);
+  });
+  return [...m.values()].sort((a, b) => b.n - a.n);
+}
+function renderPerDay() {
+  // 13 buckets: Dec 12 (opening) to the day-12 cutoff, each ending at a 3pm ET draw
+  const b = Array(12).fill(0); let late = 0;
+  PEOPLE.forEach((p) => { if (!p.at) return; const t = new Date(p.at).getTime(); let d = 1; while (d <= 12 && t >= drawTime(d).getTime()) d++; if (d <= 12) b[d - 1]++; else late++; });
+  const W = 560, H = 200, pl = 28, pb = 26, pt = 18, bw = (W - pl) / 12, max = Math.max(4, ...b);
+  const nice = Math.ceil(max / 4) * 4, y = (v) => pt + (H - pt - pb) * (1 - v / nice);
+  const cd = currentDay();
+  let g = '<g class="grid">' + [0, .5, 1].map((f) => `<line x1="${pl}" x2="${W}" y1="${y(nice * f)}" y2="${y(nice * f)}"/><text class="axis" x="${pl - 6}" y="${y(nice * f) + 4}" text-anchor="end">${Math.round(nice * f)}</text>`).join('') + '</g>';
+  b.forEach((v, i) => {
+    const x = pl + i * bw + 3, w = bw - 6, top = y(v), h = Math.max(0, y(0) - top);
+    const r = Math.min(4, h, w / 2);
+    const path = h > 0 ? `M${x},${y(0)} V${top + r} Q${x},${top} ${x + r},${top} H${x + w - r} Q${x + w},${top} ${x + w},${top + r} V${y(0)} Z` : '';
+    g += `<g data-tip="Day ${i + 1} (${dayLabel(i + 1)}): ${v} new ${v === 1 ? 'person' : 'people'}"><rect class="hit" x="${pl + i * bw}" y="${pt}" width="${bw}" height="${H - pt}"/>${path ? `<path class="bar ${i + 1 === cd ? 'today' : ''}" d="${path}"/>` : ''}${v && (i + 1 === cd || v === Math.max(...b)) ? `<text class="val" x="${x + w / 2}" y="${top - 5}" text-anchor="middle">${v}</text>` : ''}<text class="axis" x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${i + 1}</text></g>`;
+  });
+  $('perDay').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="New entries for each draw day">${g}</svg><div class="tip"></div>` + (late ? `<p class="small muted" style="margin:6px 0 0">${late} came in after the last draw closed and don’t count.</p>` : '');
+  const tip = $('perDay').querySelector('.tip');
+  $('perDay').querySelectorAll('g[data-tip]').forEach((el) => {
+    el.addEventListener('mousemove', (ev) => { const r = $('perDay').getBoundingClientRect(); tip.textContent = el.dataset.tip; tip.style.left = ev.clientX - r.left + 'px'; tip.style.top = ev.clientY - r.top + 'px'; tip.classList.add('on'); });
+    el.addEventListener('mouseleave', () => tip.classList.remove('on'));
+  });
+}
+
+// ---------- draw tab ----------
+function renderDays() {
+  $('days12').innerHTML = Array.from({ length: 12 }, (_, i) => {
+    const d = i + 1, a = activeDraw(d);
+    const cls = a ? (a.status === 'claimed' || a.status === 'shipped' ? 'done' : 'live') : '';
+    return `<button class="${cls}" data-day="${d}" aria-pressed="${d === VIEWDAY}">Day ${d}<small>${fmtET(drawTime(d), { month: 'short', day: 'numeric' })}</small></button>`;
+  }).join('');
+}
+function renderDraw() {
+  renderDays();
+  const d = VIEWDAY, a = activeDraw(d), pool = poolFor(d);
+  $('dDay').textContent = `DAY ${d} · ${dayLabel(d).toUpperCase()} · 3PM ET`;
+  const early = Date.now() < drawTime(d).getTime();
+  if (!rolling) {
+    if (a) { const p = BYKEY.get(a.key); $('dWho').textContent = p ? who(p) : '(removed entry)'; $('dMeta').textContent = p ? `${shownName(p)} · ${p.first.country}` : ''; }
+    else { $('dWho').textContent = 'Ready'; $('dMeta').textContent = early ? `This draw is at 3pm ET on ${dayLabel(d)}. You can draw early for a test, but the real one should wait.` : ''; }
+  }
+  $('drawBtn').classList.toggle('hidden', !!a);
+  $('drawBtn').disabled = !pool.length || rolling;
+  $('drawBtn').textContent = S.days[d - 1].draws.length ? 'Draw again' : 'Draw the winner';
+  $('dPool').textContent = a ? '' : pool.length ? `${pool.length.toLocaleString()} ${pool.length === 1 ? 'person' : 'people'} in the draw · 1 entry each` : (PEOPLE.length ? 'Nobody eligible entered before the cutoff.' : 'Load entries first (Data tab).');
+
+  // winner card
+  $('wEmpty').classList.toggle('hidden', !!a); $('wBody').classList.toggle('hidden', !a);
+  $('claimCard').classList.toggle('hidden', !a);
+  if (a) {
+    const p = BYKEY.get(a.key) || { first: {}, handle: '?', flags: [], all: [] };
+    $('wTitle').textContent = `Day ${d} winner`;
+    $('wPill').innerHTML = statusPill(a, d);
+    const ig = `https://www.instagram.com/${encodeURIComponent(p.handle)}/`;
+    $('wInfo').innerHTML = `<dt>Instagram</dt><dd>${p.handle ? `<a href="${ig}" target="_blank" rel="noopener noreferrer">@${esc(p.handle)}</a>` : `none · entered by buying merch (${esc(p.orders.join(', '))})`}</dd>
+      <dt>Name</dt><dd>${esc(shownName(p))}</dd>
+      <dt>Email</dt><dd>${S.rec ? esc(shownEmail(p)) : `<a href="mailto:${esc(p.first.email)}">${esc(p.first.email)}</a>`}</dd>
+      <dt>Country</dt><dd>${esc(p.first.country)} ${p.eligible ? '' : '<span class="flag">can’t win</span>'}</dd>
+      <dt>Entered</dt><dd>${p.at ? esc(fmtET(p.at, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + ' ET' : '?'}</dd>
+      <dt>Drawn</dt><dd>${esc(fmtET(a.at, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET, 1 of ${a.pool.toLocaleString()}</dd>
+      ${p.flags.length ? `<dt>Flags</dt><dd>${p.flags.map(([f, m]) => `<span class="flag ${m}">${esc(f)}</span>`).join('')}</dd>` : ''}`;
+    const isCA = (p.first.country || '').toLowerCase() === 'canada';
+    $('wWarn').innerHTML = isCA ? '<p class="callout" style="margin:0 0 14px">Lives in Canada: they must answer the math question correctly before you send the prize. Use the “Canada question” message.</p>' : '';
+    const left = a.messagedAt ? a.messagedAt + CLAIM_MS - Date.now() : null;
+    const st = [
+      p.handle ? ['verify', `Check @${esc(p.handle)} is a real account that matches their name`, a.verified, `<a class="btn sm" href="${ig}" target="_blank" rel="noopener noreferrer">Open Instagram</a> <button class="btn sm" data-act="verify">${a.verified ? 'Undo' : 'Looks real'}</button>`]
+        : ['verify', `Check order ${esc(p.orders.join(', '))} in Shopify is real and uses this email`, a.verified, `<button class="btn sm" data-act="verify">${a.verified ? 'Undo' : 'Looks right'}</button>`],
+      ['msg', p.handle ? 'Email them and DM them (messages below)' : 'Email them (no Instagram, so email only)', !!a.messagedAt, a.messagedAt ? `<span class="timer ${left < 0 ? 'late' : ''}">${left < 0 ? '48 hours are up' : dur(left) + ' left to reply'}</span> <button class="btn sm" data-act="unmsg">Undo</button>` : `<button class="btn sm" data-act="msg">${p.handle ? 'I sent both' : 'I sent it'}</button>`],
+      ...(isCA ? [['ca', 'They answered the math question correctly (32)', a.canada, `<button class="btn sm" data-act="ca">${a.canada ? 'Undo' : 'Correct'}</button>`]] : []),
+      ['claim', 'They replied with a piece, size and address', a.status === 'claimed' || a.status === 'shipped', a.status === 'claimed' || a.status === 'shipped' ? '<button class="btn sm" data-act="unclaim">Undo</button>' : '<button class="btn sm grn" data-act="claim">Mark claimed</button>'],
+      ['ship', 'Shipped, tracking added', a.status === 'shipped', a.status === 'shipped' ? '<button class="btn sm" data-act="unship">Undo</button>' : `<button class="btn sm" data-act="ship" ${a.status === 'claimed' ? '' : 'disabled'}>Mark shipped</button>`],
+    ];
+    $('wSteps').innerHTML = st.map(([k, t, ok, act], i) => `<li class="${ok ? 'ok' : ''}"><span class="c"><span>${i + 1}</span></span><div><div>${t}</div><div class="row" style="margin-top:6px">${act}</div></div></li>`).join('') +
+      `<li><span></span><div class="row" style="margin-top:6px"><select class="in" id="outWhy" style="max-width:260px"><option value="no reply in 48 hours">No reply in 48 hours</option><option value="handle misspelled or not theirs">Handle misspelled / not theirs</option><option value="country not eligible">Country not eligible</option><option value="under 18">Under 18</option><option value="wrong answer to the Canada question">Wrong Canada answer</option><option value="declined the prize">Declined the prize</option><option value="other">Other</option></select><button class="btn sm" data-act="out" style="color:var(--bad)">Forfeit and draw again</button></div></li>`;
+    for (const [id, k] of [['cItem', 'item'], ['cSize', 'size'], ['cAddr', 'addr'], ['cTrack', 'track'], ['cNote', 'note']]) if (document.activeElement !== $(id)) $(id).value = a[k] || '';
+    $('cMystery').value = `${String(d).padStart(2, '0')} of 12`;
+    $('cAddr').style.filter = S.rec ? 'blur(6px)' : '';
+  }
+  renderTpl();
+  // history
+  const ds = S.days[d - 1].draws;
+  $('dayHist').innerHTML = ds.length ? '<ol style="margin:0;padding-left:18px">' + ds.map((x) => { const p = BYKEY.get(x.key); return `<li>${esc(fmtET(x.at, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} ET: @${esc(p?.handle || '?')}, from ${x.pool.toLocaleString()} people${x.status === 'out' ? ` <span class="muted">(forfeited: ${esc(x.why)})</span>` : ''}</li>`; }).join('') + '</ol>' : '<span class="muted">Nothing drawn yet.</span>';
+}
+let rolling = false;
+function doDraw() {
+  const d = VIEWDAY, pool = poolFor(d);
+  if (!pool.length || rolling) return;
+  if (Date.now() < drawTime(d).getTime() && !confirm(`Day ${d}’s draw is at 3pm ET on ${dayLabel(d)}. Draw now anyway? (Undo it after if this is a test.)`)) return;
+  const w = pool[randInt(pool.length)];
+  rolling = true; renderDraw();
+  const el = $('dWho'); el.classList.add('rolling');
+  const names = pool.map(who);
+  let i = randInt(names.length), delay = 45;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finish = () => {
+    rolling = false; el.classList.remove('rolling');
+    S.days[d - 1].draws.push({ key: w.key, at: Date.now(), pool: pool.length, status: 'drawn' });
+    save(); renderAll();
+  };
+  if (reduce || names.length < 2) return finish();
+  const spin = () => { el.textContent = names[(i += 7) % names.length]; delay *= 1.085; if (delay < 430) setTimeout(spin, delay); else finish(); };
+  spin();
+}
+function act(kind) {
+  const d = VIEWDAY, a = activeDraw(d); if (!a) return;
+  if (kind === 'verify') a.verified = !a.verified;
+  if (kind === 'msg') { a.messagedAt = Date.now(); a.status = 'messaged'; }
+  if (kind === 'unmsg') { a.messagedAt = null; a.status = 'drawn'; }
+  if (kind === 'ca') a.canada = !a.canada;
+  if (kind === 'claim') { const p = BYKEY.get(a.key); if (p && (p.first.country || '').toLowerCase() === 'canada' && !a.canada && !confirm('They haven’t answered the Canada question yet. Mark claimed anyway?')) return; a.status = 'claimed'; a.claimedAt = Date.now(); }
+  if (kind === 'unclaim') a.status = a.messagedAt ? 'messaged' : 'drawn';
+  if (kind === 'ship') { a.status = 'shipped'; a.shippedAt = Date.now(); }
+  if (kind === 'unship') a.status = 'claimed';
+  if (kind === 'out') { const why = $('outWhy').value; if (!confirm(`Forfeit ${BYKEY.get(a.key) ? who(BYKEY.get(a.key)) : 'this person'}'s prize (${why})? They can’t be drawn again.`)) return; a.status = 'out'; a.why = why; }
+  save(); renderAll();
+}
+function tplText() {
+  const d = VIEWDAY, a = activeDraw(d), p = a && BYKEY.get(a.key);
+  const first = p ? (p.first.name || '').trim().split(/\s+/)[0] || 'there' : '[name]';
+  const handle = !p ? '@[handle]' : p.handle ? '@' + p.handle : first;
+  const by = a && a.messagedAt ? fmtET(a.messagedAt + CLAIM_MS, { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET' : '48 hours from this message';
+  const mys = String(d).padStart(2, '0');
+  const T = {
+    email: `Subject: You won day ${d} of the 12 Days of Bobbymas!\n\nHi ${first},\n\nYou were drawn as the day ${d} winner of the 12 Days of Bobbymas (${p && !p.handle ? 'you were entered automatically because you ordered from bobbytherabbit.com before Dec 13' : 'Instagram ' + handle}).\n\nYou win any piece from bobbytherabbit.com, plus mystery item no. ${mys} of 12.\n\nTo claim it, reply by ${by} with:\n1. The piece you want (bobbytherabbit.com/products.html)\n2. Your size (and colour, if it has options)\n3. Your full shipping address, including phone number for the courier\n\nIf we don't hear back by then, the rules say we have to draw someone else, so don't leave it too long.\n\nCongrats, and thanks for entering!\nBungi x Bobby`,
+    dm: `hiii ${handle}! you won day ${d} of the 12 days of bobbymas 🎄🐇 we just emailed you at the address you entered with. reply to the email (or here) by ${by} with the piece you want, your size and your shipping address to claim it!`,
+    story: `day ${d} of the 12 days of bobbymas 🎄\n\ncongrats ${handle}! you won any piece from the shop + mystery item ${mys}/12. check your DMs and email 🐇\n\nnew winner tomorrow at 3pm ET. link in bio to enter`,
+    canada: `One more step, since you live in Canada: Canadian law requires prize winners to answer a skill-testing question. Please reply with the answer to:\n\n6 × 4 + 10 − 2 = ?\n\n(no calculator needed!)`,
+    nudge: `Hi ${first}, just a reminder that you won day ${d} of the 12 Days of Bobbymas! Reply by ${by} with your piece, size and shipping address to claim your prize.`,
+    shipped: `Hi ${first}, your 12 Days of Bobbymas prize is on its way: ${a?.item || '[piece]'}${a?.size ? ' (' + a.size + ')' : ''} plus mystery item ${mys}/12.${a?.track ? '\n\nTracking: ' + a.track : ''}\n\nWe'd love to see it when it arrives, tag @bungi_bobby_the_rabbit!`,
+  };
+  return T[$('tplPick').value];
+}
+function renderTpl() { $('tplText').textContent = tplText(); }
+
+// ---------- winners tab ----------
+function renderWinners() {
+  const now = Date.now();
+  let need = 0;
+  $('winRows').innerHTML = Array.from({ length: 12 }, (_, i) => {
+    const d = i + 1, a = activeDraw(d), p = a && BYKEY.get(a.key);
+    const draws = S.days[i].draws.length;
+    if ((!a && now >= drawTime(d).getTime()) || (a && (a.status === 'drawn' || (a.status === 'messaged' && now > a.messagedAt + CLAIM_MS)))) need++;
+    const left = a && a.status === 'messaged' ? a.messagedAt + CLAIM_MS - now : null;
+    return `<tr class="click" data-open="${d}"><td><b>${d}</b></td><td class="small">${esc(dayLabel(d))}</td><td>${p ? `<b>${esc(who(p))}</b><br><span class="small muted">${esc(shownName(p))}</span>` : '<span class="muted">–</span>'}${draws > 1 ? `<br><span class="small muted">${draws - 1} forfeited before</span>` : ''}</td><td class="small">${p ? esc(p.first.country) : ''}</td><td>${statusPill(a, d)}</td><td class="small">${left != null ? `<span class="timer ${left < 0 ? 'late' : ''}">${left < 0 ? 'time’s up' : dur(left)}</span>` : ''}</td><td class="small">${a ? esc([a.item, a.size].filter(Boolean).join(', ')) : ''}</td><td class="small">${a ? String(d).padStart(2, '0') + '/12' : ''}</td><td class="small">${a && a.track ? esc(a.track) : ''}</td></tr>`;
+  }).join('');
+  $('winBadge').textContent = need; $('winBadge').classList.toggle('hidden', !need);
+}
+
+// ---------- entries tab ----------
+function renderEntries() {
+  const q = $('q').value.trim().toLowerCase(), f = $('fFilter').value, gone = everDrawn();
+  const list = PEOPLE.filter((p) => {
+    if (f === 'flag' && !p.flags.length) return false;
+    if (f === 'inel' && p.eligible) return false;
+    if (f === 'dq' && !isDQ(p)) return false;
+    if (f === 'drawn' && !gone.has(p.key)) return false;
+    if (!q) return true;
+    return [p.first.name, p.first.email, p.handle, p.first.country, p.first.rescue, ...(p.orders || [])].join(' ').toLowerCase().includes(q);
+  });
+  const shown = list.slice(0, 500);
+  $('entRows').innerHTML = shown.length ? shown.map((p, i) => `<tr style="${isDQ(p) ? 'opacity:.5' : ''}"><td class="num muted">${i + 1}</td><td class="small" style="white-space:nowrap">${p.at ? esc(fmtET(p.at, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : '?'}</td><td>${esc(shownName(p))}</td><td class="small">${esc(shownEmail(p))}</td><td>${p.handle ? `<a href="https://www.instagram.com/${encodeURIComponent(p.handle)}/" target="_blank" rel="noopener noreferrer">@${esc(p.handle)}</a>` : `<span class="small muted">order ${esc(p.orders.join(', '))}</span>`}</td><td class="small">${esc(p.first.country)}${p.eligible ? '' : ' <span class="flag">can’t win</span>'}</td><td class="small">${esc(p.first.rescue)}</td><td>${p.flags.map(([t, m]) => `<span class="flag ${m}">${esc(t)}</span>`).join('')}${gone.has(p.key) ? '<span class="flag mild">drawn</span>' : ''}</td><td><button class="btn sm" data-dq="${esc(p.key)}">${isDQ(p) ? 'Put back' : 'Remove'}</button></td></tr>`).join('') : `<tr><td colspan="9" class="empty">${PEOPLE.length ? 'Nobody matches.' : 'No entries loaded yet.'}</td></tr>`;
+  $('entFoot').textContent = list.length > 500 ? `Showing the first 500 of ${list.length}. Search to narrow it down.` : `${list.length} ${list.length === 1 ? 'person' : 'people'}. “Remove” takes someone out of every future draw (e.g. a bot or a rules break); it doesn’t delete them.`;
+}
+
+// ---------- rescues tab ----------
+function renderRescues() {
+  const sales = Math.max(0, parseFloat(S.sales) || 0), ten = sales * 0.10, share = ten / 12, each = 50 + share;
+  $('mTen').textContent = money(ten); $('mEach').textContent = money(each); $('mEachS').textContent = `$50 + ${money(share)}`;
+  $('mTotal').textContent = money(600 + ten);
+  $('mDue').textContent = Date.now() < PAY_BY ? `Pay by Jan 1, 2027 · ${dur(PAY_BY - Date.now())} left` : 'Was due Jan 1, 2027';
+  const sg = suggestions();
+  const opts = [['none', 'Not picked'], ['picked', 'Picked'], ['asked', 'Asked them'], ['yes', 'They said yes'], ['announced', 'Announced'], ['paid', 'Paid'], ['receipt', 'Receipt posted']];
+  const active = document.activeElement && document.activeElement.closest('#resRows') ? document.activeElement.dataset : null;
+  $('resRows').innerHTML = S.rescues.map((r, i) => `<tr><td><b>${i + 1}</b><br><span class="small muted">${esc(fmtET(drawTime(i + 1), { month: 'short', day: 'numeric' }))}</span></td>
+    <td><input class="in" data-r="${i}" data-k="name" value="${esc(r.name)}" placeholder="${i === 0 && sg[0] ? 'e.g. ' + esc(sg[0].label) : 'Name'}" list="sugg"></td>
+    <td><input class="in" data-r="${i}" data-k="url" value="${esc(r.url)}" placeholder="link or @handle"></td>
+    <td><input class="in" data-r="${i}" data-k="pay" value="${esc(r.pay)}" placeholder="PayPal, donate page, Venmo…"></td>
+    <td><select class="in" data-r="${i}" data-k="status">${opts.map(([v, t]) => `<option value="${v}" ${r.status === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
+    <td class="num money"><b>${money(each)}</b></td>
+    <td><input class="in" data-r="${i}" data-k="receipt" value="${esc(r.receipt)}" placeholder="link or note"></td></tr>`).join('');
+  let dl = document.getElementById('sugg'); if (!dl) { dl = document.createElement('datalist'); dl.id = 'sugg'; document.body.appendChild(dl); }
+  dl.innerHTML = sg.map((x) => `<option value="${esc(x.label)}">`).join('');
+  if (active && active.r != null) { const el = document.querySelector(`#resRows [data-r="${active.r}"][data-k="${active.k}"]`); if (el) el.focus(); }
+}
+
+function renderAll() {
+  buildPeople();
+  document.body.classList.toggle('recording', S.rec);
+  renderClock(); renderOverview(); renderDraw(); renderWinners(); renderEntries(); renderRescues(); buyersInfo();
+  $('loadInfo').innerHTML = S.loadedAt ? `Loaded <b>${esc(S.fileName || 'export')}</b>: ${S.entries.length.toLocaleString()} submissions, ${PEOPLE.length.toLocaleString()} people, ${fmtET(S.loadedAt, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET.` : '';
+}
+
+// ---------- wiring ----------
+function go(tab, day) {
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  document.querySelectorAll('section.tab').forEach((s) => s.classList.toggle('on', s.id === 't-' + tab));
+  if (day) { VIEWDAY = +day; renderDraw(); }
+  scrollTo({ top: 0 });
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tab],[data-go],[data-day],[data-act],[data-open],[data-dq]');
+  if (!t) return;
+  if (t.dataset.tab) return go(t.dataset.tab);
+  if (t.dataset.go) { e.preventDefault(); return go(t.dataset.go, t.dataset.day); }
+  if (t.dataset.open) return go('draw', t.dataset.open);
+  if (t.dataset.act) return act(t.dataset.act);
+  if (t.dataset.dq) { const k = t.dataset.dq; if (S.dq[k]) delete S.dq[k]; else S.dq[k] = Date.now(); save(); return renderAll(); }
+  if (t.dataset.day && t.closest('#days12')) { VIEWDAY = +t.dataset.day; return renderDraw(); }
+});
+$('drawBtn').onclick = doDraw;
+$('recMode').checked = !!S.rec;
+$('recMode').onchange = () => { S.rec = $('recMode').checked; save(); renderAll(); };
+for (const [id, k] of [['cItem', 'item'], ['cSize', 'size'], ['cAddr', 'addr'], ['cTrack', 'track'], ['cNote', 'note']]) {
+  $(id).addEventListener('input', () => { const a = activeDraw(VIEWDAY); if (!a) return; a[k] = $(id).value; save(); renderTpl(); });
+  $(id).addEventListener('change', () => { renderWinners(); renderOverview(); });
+}
+$('tplPick').onchange = renderTpl;
+$('tplCopy').onclick = async () => { try { await navigator.clipboard.writeText(tplText()); toast('Copied'); } catch (e) { toast('Select the text and copy it'); } };
+$('q').oninput = renderEntries; $('fFilter').onchange = renderEntries;
+$('sales').value = S.sales;
+$('sales').oninput = () => { S.sales = $('sales').value; save(); renderRescues(); };
+$('resRows').addEventListener('input', (e) => { const el = e.target; if (el.dataset.r == null) return; S.rescues[+el.dataset.r][el.dataset.k] = el.value; save(); if (el.dataset.k === 'status') renderOverview(); });
+$('resRows').addEventListener('change', () => renderOverview());
+
+async function loadFile(f) {
+  try {
+    const ents = entriesFromCSV(await f.text());
+    S.entries = ents; S.loadedAt = new Date().toISOString(); S.fileName = f.name; save(); renderAll();
+    toast(`Loaded ${ents.length} submissions`);
+  } catch (e) { toast(e.message); $('loadInfo').textContent = e.message; }
+}
+$('file').onchange = (e) => e.target.files[0] && loadFile(e.target.files[0]);
+function buyersInfo() {
+  const b = S.buyersFile;
+  $('bInfo').textContent = b ? `${b.people.toLocaleString()} past buyers entered (${S.buyers.length.toLocaleString()} orders), from ${b.name}, loaded ${fmtET(b.at)}.${b.note ? ' ' + b.note : ''}` : 'Not loaded yet.';
+}
+async function loadBuyers(f) {
+  try {
+    const x = buyersFromShopifyCSV(await f.text()), k = x.skipped;
+    const note = [k.late && `${k.late} placed on or after Dec 13`, k.cancelled && `${k.cancelled} cancelled`, k.test && `${k.test} test`, k.noEmail && `${k.noEmail} with no email`].filter(Boolean);
+    S.buyers = x.entries; S.buyersFile = { name: f.name, at: new Date().toISOString(), people: x.people, note: note.length ? 'Skipped: ' + note.join(', ') + '.' : '' };
+    save(); renderAll(); buyersInfo(); if (LIVE) renderLive();
+    toast(`${x.people} past buyers entered`);
+  } catch (e) { toast(e.message); $('bInfo').textContent = e.message; }
+}
+$('bfile').onchange = (e) => e.target.files[0] && loadBuyers(e.target.files[0]);
+const bdrop = $('bdrop');
+['dragenter', 'dragover'].forEach((t) => bdrop.addEventListener(t, (e) => { e.preventDefault(); bdrop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) => bdrop.addEventListener(t, (e) => { e.preventDefault(); bdrop.classList.remove('over'); }));
+bdrop.addEventListener('drop', (e) => e.dataTransfer.files[0] && loadBuyers(e.dataTransfer.files[0]));
+const drop = $('drop');
+['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => e.dataTransfer.files[0] && loadFile(e.dataTransfer.files[0]));
+
+$('backup').onclick = () => download(`bobbymas-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(S, null, 2), 'application/json');
+$('restore').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { const x = JSON.parse(await f.text()); if (!x.days || !x.rescues) throw 0; S = Object.assign(blank(), x); save(); $('sales').value = S.sales; $('recMode').checked = !!S.rec; renderAll(); toast('Backup restored'); } catch (_) { toast('That isn’t a Bobbymas HQ backup'); } };
+$('wipe').onclick = () => { if (!confirm('Delete all entries, winners, addresses and rescue notes from this page? Save a backup first if you might need it. This can’t be undone here.')) return; S = blank(); save(); $('sales').value = ''; $('recMode').checked = false; renderAll(); toast('Wiped'); };
+$('expWinners').onclick = () => {
+  const rows = [['day', 'draw date', 'status', 'instagram', 'name', 'email', 'country', 'piece', 'size', 'mystery', 'address', 'tracking', 'notes', 'drawn at (ET)', 'pool size']];
+  S.days.forEach((day, i) => day.draws.forEach((x) => { const p = BYKEY.get(x.key) || { first: {}, handle: '' }; rows.push([i + 1, dayLabel(i + 1), x.status === 'out' ? 'forfeited: ' + x.why : x.status, p.handle ? '@' + p.handle : 'order ' + (p.orders || []).join(' '), p.first.name, p.first.email, p.first.country, x.item, x.size, x.status === 'out' ? '' : String(i + 1).padStart(2, '0') + '/12', x.addr, x.track, x.note, fmtET(x.at), x.pool]); }));
+  download('bobbymas-winners.csv', rows.map((r) => r.map(csvq).join(',')).join('\n'), 'text/csv');
+};
+$('expEntries').onclick = () => {
+  const rows = [['entered (ET)', 'name', 'email', 'instagram', 'country', 'can win', 'rescue suggestion', 'times entered', 'flags', 'removed']];
+  PEOPLE.forEach((p) => rows.push([p.at ? fmtET(p.at) : '', p.first.name, p.first.email, p.handle ? '@' + p.handle : 'order ' + (p.orders || []).join(' '), p.first.country, p.eligible ? 'yes' : 'no', p.first.rescue, p.all.length, p.flags.map((f) => f[0]).join('; '), isDQ(p) ? 'yes' : '']));
+  download('bobbymas-entries.csv', rows.map((r) => r.map(csvq).join(',')).join('\n'), 'text/csv');
+};
+
+// shop pieces for the prize box (public product list from the site; nothing is sent)
+fetch('https://bobbytherabbit.com/.netlify/functions/get-products').then((r) => r.json()).then((j) => {
+  const names = [...new Set((j.products || []).map((p) => (p.node || p).title).filter(Boolean))];
+  $('products').innerHTML = names.map((n) => `<option value="${esc(n)}">`).join('');
+}).catch(() => {});
+
+// ---------- live mode (on the website) ----------
+async function pull(pw, quiet) {
+  const r = await fetch('/.netlify/functions/bobbymas-hq', { method: 'POST', headers: { Authorization: 'Bearer ' + pw } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error || 'HQ said ' + r.status); e.status = r.status; throw e; }
+  LIVEERR = [];
+  if (j.forms.error) LIVEERR.push('Entries: ' + j.forms.error);
+  else { S.entries = j.forms.entries; S.loadedAt = j.at; S.fileName = 'live from Netlify'; }
+  if (j.buyers && j.buyers.plan) { /* Shopify plan can't share buyer emails: buyers come from the orders export */ }
+  else if (j.buyers && j.buyers.error) LIVEERR.push('Past buyers: ' + j.buyers.error);
+  else if (j.buyers) { S.buyers = j.buyers.entries; S.buyersFile = null; }
+  if (j.sales.error) LIVEERR.push('Sales: ' + j.sales.error);
+  else { S.sales = String(j.sales.total); SALESLIVE = j.sales; }
+  LIVEINFO = j; save(); $('sales').value = S.sales; renderAll(); renderLive();
+  if (!quiet) toast(LIVEERR.length ? 'Connected, with a problem (see Data)' : 'Up to date');
+}
+function renderLive() {
+  if (!LIVE) return;
+  $('livebar').classList.remove('hidden'); $('liveCard').classList.remove('hidden'); $('fileCard').querySelector('h3').textContent = '1. Load entries from a file (only if live isn’t working)';
+  $('ld').classList.toggle('bad', LIVEERR.length > 0);
+  $('liveTxt').textContent = S.loadedAt ? `Live · updated ${dur(new Date(S.loadedAt) - Date.now())}` : 'Live';
+  $('noDataTxt').textContent = LIVEERR.length ? 'The live connection has a problem. See the Data tab.' : 'Entries appear here as soon as people fill in the form.';
+  const f = LIVEINFO && LIVEINFO.forms, sl = LIVEINFO && LIVEINFO.sales, by = LIVEINFO && LIVEINFO.buyers;
+  $('liveInfo').innerHTML = `<p style="margin:0 0 6px"><b>Entries:</b> ${f ? (f.error ? `<span style="color:var(--bad)">${esc(f.error)}</span>` : `${f.entries.length.toLocaleString()} submissions from Netlify Forms${f.note ? ' · ' + esc(f.note) : ''}`) : '…'}</p>
+    <p style="margin:0 0 6px"><b>Past buyers:</b> ${by && by.plan ? (S.buyersFile ? `${S.buyersFile.people.toLocaleString()} people from your Shopify orders export (below). Shopify doesn’t share buyer emails with apps on your plan, so this file is how they get in.` : `<span style="color:var(--bad)">Not loaded.</span> Shopify doesn’t share buyer emails with apps on your plan, so load your orders export below.`) : by ? (by.error ? `<span style="color:var(--bad)">${esc(by.error)}</span>` : `${by.entries.length.toLocaleString()} orders before Dec 13, each entered once by email${by.note ? ' · ' + esc(by.note) : ''}`) : '…'}</p>
+    <p style="margin:0 0 6px"><b>Sales Dec 13–24:</b> ${sl ? (sl.error ? `<span style="color:var(--bad)">${esc(sl.error)}</span> Type the total in Rescues &amp; money instead.` : `${money(sl.total)} ${esc(sl.currency)} from ${sl.orders} orders (Shopify, after discounts and refunds, before shipping and tax)`) : '…'}</p>
+    <p class="muted" style="margin:0">Refreshes every 2 minutes. Winners, notes and rescues are saved in this browser, so save a backup if you switch devices.</p>`;
+  const sales = $('sales'); sales.readOnly = !!SALESLIVE; sales.title = SALESLIVE ? 'Live from Shopify' : '';
+}
+let LIVEERR = [], LIVEINFO = null, SALESLIVE = null;
+const PWKEY = 'bobbymas-hq-pw';
+const storedPw = () => sessionStorage.getItem(PWKEY) || localStorage.getItem(PWKEY);
+function signIn() { $('gate').classList.remove('hidden'); setTimeout(() => $('pw').focus(), 50); }
+if (LIVE) {
+  $('gateForm').onsubmit = async (e) => {
+    e.preventDefault(); $('gateErr').textContent = ''; $('gateBtn').disabled = true; $('gateBtn').textContent = 'Checking…';
+    const pw = $('pw').value;
+    try { await pull(pw, true); (($('remember').checked) ? localStorage : sessionStorage).setItem(PWKEY, pw); $('gate').classList.add('hidden'); $('pw').value = ''; }
+    catch (err) { $('gateErr').textContent = err.status === 401 ? 'That password isn’t right.' : err.message; }
+    $('gateBtn').disabled = false; $('gateBtn').textContent = 'Open HQ';
+  };
+  $('refresh').onclick = () => { const pw = storedPw(); if (pw) pull(pw).catch((e) => { toast(e.message); if (e.status === 401) signIn(); }); };
+  $('signout').onclick = () => { sessionStorage.removeItem(PWKEY); localStorage.removeItem(PWKEY); signIn(); };
+  const pw = storedPw();
+  if (pw) pull(pw, true).catch((e) => { if (e.status === 401) { localStorage.removeItem(PWKEY); sessionStorage.removeItem(PWKEY); } signIn(); $('gateErr').textContent = e.status === 401 ? '' : e.message; }); else signIn();
+  setInterval(() => { const p = storedPw(); if (p && document.visibilityState === 'visible' && !rolling) pull(p, true).catch(() => {}); }, 120000);
+  setInterval(renderLive, 30000);
+}
+
+renderAll(); renderLive();
+setInterval(() => { renderClock(); if (!rolling && !document.activeElement?.matches('input,textarea,select')) { renderOverview(); renderWinners(); if (document.querySelector('#t-draw.on')) renderDraw(); } }, 30000);
+})();
+</script>
+</body>
+</html>

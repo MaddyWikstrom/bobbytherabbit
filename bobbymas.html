@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 12 Days of Bobbymas | Bungi x Bobby</title>
+<meta name="description" content="A merch giveaway every day, Dec 13 to Dec 24. Every winner gets any piece from the shop plus a mystery item only 12 people will ever own, and 12 rabbit rescues get $50 each plus 10% of every sale.">
+<meta name="theme-color" content="#0b3d2c">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bobbytherabbit.com/bobbymas.html">
+<meta property="og:title" content="The 12 Days of Bobbymas">
+<meta property="og:description" content="One winner a day, Dec 13 to Dec 24. Any piece from the shop plus a mystery item only 12 people will ever own. Free to enter.">
+<meta property="og:image" content="https://bobbytherabbit.com/assets/bobby/bobbymas-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/assets/bobby/bobbymas-ornament.webp">
+<link rel="stylesheet" href="/styles/site.css?v=39">
+<style>
+/* The 12 Days of Bobbymas: the site's layout and type, re-coloured red and green for the season.
+   No monospace here: --mono points at the body face so the shared nav and footer follow. */
+:root{
+  --bg:#0b3d2c; --glow:#1f7a52; --accent:#ff5a5f; --ink:#06281c; --sh:#bfe3cf;
+  --gold:#f5c451; --gold-deep:#c9962a; --red:#c41f37; --red-deep:#8e1023; --pine2:#145a3f; --soft:#d3e6db;
+  --line:rgba(255,255,255,.16);
+  --mono:var(--body);
+}
+html{background:var(--bg)}
+::selection{background:var(--gold);color:var(--ink)}
+.sky{display:none}
+.nav::before{background:rgba(6,40,28,.97)}
+.snow{position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}
+.glow{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(1100px 700px at 75% -10%,rgba(46,150,105,.42),transparent 70%),radial-gradient(900px 700px at 0% 110%,rgba(196,31,55,.2),transparent 70%)}
+.bm section{padding:0 var(--pad)}
+.bm ol,.bm ul.plain{margin:0;padding:0;list-style:none}
+.bm h2{font:800 clamp(44px,7vw,112px)/.86 var(--display);letter-spacing:-.045em;text-wrap:balance}
+.bm h2 em{font-style:normal;color:var(--accent)}
+.ul-link{font:700 16px/1 var(--display);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:7px;transition:color .2s}
+.ul-link:hover{color:var(--accent)}
+
+/* hero: string lights along the top, the title on the left, Bobby in a snow globe on the right */
+.bm-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4vw;align-items:center;min-height:min(100svh,1000px);padding-top:150px!important;padding-bottom:80px!important}
+.lights{position:absolute;left:0;right:0;top:64px;height:70px;pointer-events:none;overflow:visible}
+.lights svg{display:block;overflow:visible}
+.lights .wire{fill:none;stroke:#04170f;stroke-width:2}
+.lights .cap{fill:#2c4a3c}
+.lights .bl{animation:tw 3s ease-in-out infinite}
+.c0{fill:#ff5a5f;color:#ff5a5f}.c1{fill:#f5c451;color:#f5c451}.c2{fill:#6fe0a8;color:#6fe0a8}.c3{fill:#cfeaff;color:#cfeaff}
+.lights .bl{filter:drop-shadow(0 0 5px currentColor)}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.5}}
+.bm-hero h1{font:800 clamp(56px,8.4vw,148px)/.84 var(--display);letter-spacing:-.05em;text-transform:uppercase}
+.bm-hero h1 .n{color:var(--gold)}
+.bm-hero h1 .b{display:flex;align-items:flex-end;gap:.07em}
+.bm-hero h1 .hop{flex:none;width:.36em;aspect-ratio:512/907;margin-bottom:.02em;background:#fff;-webkit-mask:url(/assets/brand/bobby-mark.svg) center/contain no-repeat;mask:url(/assets/brand/bobby-mark.svg) center/contain no-repeat;transform-origin:50% 100%;animation:bunhop 5s var(--ease) 1.6s infinite}
+@keyframes bunhop{0%,80%,100%{transform:none}84%{transform:scale(1.1,.88)}90%{transform:translateY(-.24em) scale(.94,1.06)}96%{transform:scale(1.06,.94)}}
+.bm-hero h1 .snowy{width:fit-content;color:transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0H160V30Q152 30 150 37Q148 56 142 56Q136 56 136 40Q135 32 124 33Q112 34 106 31Q99 28 97 36Q96 47 91 47Q86 47 85 37Q84 31 74 32Q62 33 56 31Q48 28 46 37Q44 62 38 62Q32 62 32 41Q31 32 20 33Q8 34 4 31Q2 30 0 30Z'/%3E%3C/svg%3E") 0 0/1.25em 100% repeat-x,var(--accent);-webkit-background-clip:text;background-clip:text}
+.bm-hero .sub{max-width:32ch;margin-top:28px;font:700 clamp(20px,1.9vw,28px)/1.16 var(--display);letter-spacing:-.015em;text-wrap:pretty}
+.bm-hero .cta{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:36px}
+.bm-hero .cta .btn{background:var(--red);color:#fff}
+.bm-hero .cta .btn:hover{background:#fff;color:var(--ink)}
+.rise{animation:rise .9s var(--ease) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+
+/* the gift tag: tied on with a bit of twine, links down to the donation section */
+.gift-tag{position:relative;display:inline-block;margin:40px 0 0 34px;transform:rotate(-2.5deg);transform-origin:0 50%;filter:drop-shadow(0 14px 18px rgba(0,0,0,.35));transition:transform .45s var(--ease)}
+.gift-tag:hover{transform:rotate(0) translateY(-3px)}
+.gift-tag::before{content:"";position:absolute;left:-34px;top:calc(50% - 44px);width:62px;height:48px;border:2px solid #efe3c4;border-top-color:transparent;border-right-color:transparent;border-radius:0 0 0 48px}
+.gift-tag .paper{display:flex;align-items:center;gap:18px;max-width:470px;padding:16px 26px 16px 56px;background:linear-gradient(135deg,#fde7ab,#f5c451 55%,#e7ae36);color:var(--ink);clip-path:polygon(30px 0,100% 0,100% 100%,30px 100%,0 50%);-webkit-mask:radial-gradient(circle 7px at 28px 50%,#0000 95%,#000);mask:radial-gradient(circle 7px at 28px 50%,#0000 95%,#000)}
+.gift-tag b{flex:none;font:800 50px/.9 var(--display);letter-spacing:-.05em;color:var(--red-deep)}
+.gift-tag span{font:600 16px/1.35 var(--body)}
+
+/* the snow globe: Bobby's photo behind curved glass, snow that falls inside, a lacquered base with a brass plaque */
+.globe-wrap{width:min(100%,540px);justify-self:center}
+.globe{position:relative;display:block;width:100%;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.globe:focus-visible{outline:3px solid var(--gold);outline-offset:10px;border-radius:28px}
+.globe .tilt{position:relative;z-index:1;display:block;transform-origin:50% 92%}
+.globe.shaking .tilt{animation:shake .9s var(--ease)}
+@keyframes shake{0%{transform:rotate(0)}15%{transform:rotate(-7deg)}35%{transform:rotate(6deg)}55%{transform:rotate(-4deg)}75%{transform:rotate(2deg)}100%{transform:rotate(0)}}
+.globe::after{content:"";position:absolute;left:6%;right:6%;bottom:-4%;height:9%;z-index:-1;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent)}
+.dome{position:relative;display:block;aspect-ratio:1;border-radius:50%;overflow:hidden;isolation:isolate;background:#2a2f36;box-shadow:0 0 0 1.5px rgba(255,255,255,.3),0 40px 70px -30px rgba(0,0,0,.6)}
+.dome img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 47%}
+.dome canvas{position:absolute;inset:0;z-index:2;width:100%;height:100%}
+.dome .pile{position:absolute;left:-4%;right:-4%;bottom:-2%;height:21%;z-index:3;border-radius:46% 54% 0 0/38% 34% 0 0;background:radial-gradient(48% 70% at 28% 18%,#fff 40%,transparent 72%),radial-gradient(44% 60% at 74% 24%,#fff 38%,transparent 72%),linear-gradient(#f6fbf8,#cfe2d8);box-shadow:0 -6px 18px rgba(255,255,255,.25)}
+.dome .scene{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
+.dome .glass{position:absolute;inset:0;z-index:5;border-radius:50%;pointer-events:none;background:radial-gradient(circle,transparent 60%,rgba(190,230,255,.1) 74%,rgba(255,255,255,.24) 90%,rgba(255,255,255,.4) 100%);box-shadow:inset -30px -40px 70px rgba(0,22,15,.5),inset 20px 16px 44px rgba(255,255,255,.16)}
+.dome .glass::before{content:"";position:absolute;left:9%;top:7%;width:64%;height:64%;border-radius:50%;border-top:7px solid rgba(255,255,255,.5);border-left:3px solid rgba(255,255,255,.22);filter:blur(2px);transform:rotate(-18deg)}
+.dome .glass::after{content:"";position:absolute;left:21%;top:15%;width:10%;height:5.5%;border-radius:50%;background:rgba(255,255,255,.9);filter:blur(1.5px);transform:rotate(-38deg)}
+.dome .shine{position:absolute;z-index:5;right:8%;top:24%;width:9%;height:34%;border-radius:50%;border-right:3px solid rgba(255,255,255,.32);filter:blur(1px);pointer-events:none}
+.globe .base{position:relative;z-index:5;display:block;width:82%;margin:-14% auto 0}
+.globe .base svg{display:block;width:100%;height:auto;overflow:visible}
+.globe .plaque{font:800 15px/1 var(--display);letter-spacing:.08em;fill:var(--ink)}
+.puddle{position:absolute;left:-12%;width:124%;bottom:-7%;height:auto;z-index:0;overflow:visible;pointer-events:none}
+.puddle .water{fill:rgba(150,215,245,.26);stroke:rgba(215,242,255,.55);stroke-width:2}
+.puddle .glint{fill:none;stroke:rgba(255,255,255,.6);stroke-width:3;stroke-linecap:round}
+.puddle .drop{fill:rgba(170,225,250,.4)}
+.puddle .paw{fill:rgba(170,225,250,.32)}
+.shake-hint{display:block;margin-top:46px;text-align:center;font:500 15px/1 var(--body);color:var(--soft);opacity:.85}
+
+/* prizes */
+.prizes{padding-top:100px!important;padding-bottom:40px!important}
+.prize-grid{display:grid;grid-template-columns:minmax(0,1.15fr) auto minmax(0,1fr);gap:22px;align-items:stretch;margin-top:48px}
+.plus{align-self:center;font:800 clamp(48px,6vw,90px)/1 var(--display);color:var(--gold)}
+.card{position:relative;display:flex;flex-direction:column;padding:clamp(24px,2.6vw,34px);border-radius:28px;background:var(--pine2);border:1px solid rgba(255,255,255,.1);overflow:hidden;box-shadow:0 24px 50px -24px rgba(0,0,0,.5)}
+.card h3{font:800 clamp(30px,3.4vw,52px)/.92 var(--display);letter-spacing:-.035em}
+.card p{margin-top:14px;max-width:36ch;font-size:17px;line-height:1.5;color:var(--soft)}
+.card .link{margin-top:auto;padding-top:24px;align-self:flex-start}
+.card.shop{transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+.card.shop:hover{transform:translateY(-4px);box-shadow:0 34px 60px -24px rgba(0,0,0,.6)}
+.card.shop:hover .link{color:var(--accent)}
+.card.shop .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:28px 0 4px}
+.card.shop .row img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:14px;background:#fff;box-shadow:0 12px 24px rgba(0,0,0,.25);transition:transform .45s var(--ease)}
+.card.shop .row img:nth-child(1){transform:rotate(-3deg)}
+.card.shop .row img:nth-child(4){transform:rotate(3deg)}
+.card.shop:hover .row img{transform:translateY(-6px) rotate(0)}
+.card.mystery{background:var(--red)}
+.card.mystery p{color:#fff}
+.gift{position:relative;width:170px;height:150px;margin:auto auto 6px;padding-top:30px;box-sizing:content-box;animation:hop 1.9s var(--ease) infinite}
+.gift .box{position:absolute;left:10px;right:10px;bottom:0;height:104px;border-radius:12px;background:var(--red-deep);box-shadow:inset 0 14px 0 rgba(0,0,0,.18),0 18px 24px rgba(0,0,0,.25)}
+.gift .lid{position:absolute;left:0;right:0;bottom:84px;height:32px;border-radius:10px;background:#a8142b}
+.gift .rib{position:absolute;left:50%;bottom:0;height:130px;width:24px;transform:translateX(-50%);background:var(--gold)}
+.gift .bow{position:absolute;left:50%;bottom:110px;width:84px;height:40px;transform:translateX(-50%)}
+.gift .bow::before,.gift .bow::after{content:"";position:absolute;top:4px;width:38px;height:26px;border:9px solid var(--gold);border-radius:50%}
+.gift .bow::before{left:0;transform:rotate(-20deg)}.gift .bow::after{right:0;transform:rotate(20deg)}
+.gift .q{position:absolute;right:-34px;bottom:110px;font:800 74px/1 var(--display);color:var(--gold);transform:rotate(12deg)}
+@keyframes hop{0%,55%,100%{transform:translateY(0)}25%{transform:translateY(-14px)}}
+
+/* the tree: ornaments light up one by one to today, the string lights follow, the star waits for day 12 */
+.bm-days{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:4vw;align-items:center;padding-top:120px!important;padding-bottom:40px!important}
+.tree-note{max-width:30ch;margin-top:24px;font:700 clamp(19px,1.7vw,25px)/1.2 var(--display);letter-spacing:-.015em}
+.tree-key{max-width:38ch;margin-top:14px;font-size:17px;line-height:1.5;color:var(--soft)}
+.bm ul.legend{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:28px;font:500 15px/1 var(--body);color:var(--soft)}
+.legend li{display:flex;align-items:center;gap:10px}
+.legend i{width:18px;height:18px;border-radius:50%}
+.k-drawn{background:radial-gradient(circle at 35% 30%,#ff8a8e,var(--red) 60%,var(--red-deep))}
+.k-today{background:radial-gradient(circle at 35% 30%,#fff4cf,var(--gold) 60%,var(--gold-deep))}
+.k-soon{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.4),rgba(255,255,255,.08) 65%);border:1.5px solid rgba(255,255,255,.35)}
+.tree{position:relative;width:min(100%,620px);aspect-ratio:100/128;justify-self:center;container-type:inline-size;cursor:pointer}
+.tree svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tree .star-frame{fill:none;stroke:#b8862a;stroke-width:1.2;stroke-linejoin:round;transition:stroke .6s,filter .6s}
+.tree.complete .star-frame{stroke:#ffd76a;filter:drop-shadow(0 0 2.2px rgba(255,226,140,.95))}
+.tree .rays{opacity:0;transform-origin:50px 5px;transition:opacity .8s}
+.tree.complete .rays{opacity:1;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tree .bulb{opacity:.22;transition:opacity .35s}
+.tree .bulb.on{opacity:1;filter:drop-shadow(0 0 1.2px currentColor);animation:tw 2.6s ease-in-out infinite}
+.tree .bun{position:absolute;left:76%;bottom:2.6%;width:7.6%;aspect-ratio:512/907;background:#f3efe6;-webkit-mask:url(/assets/brand/bobby-mark.svg) center/contain no-repeat;mask:url(/assets/brand/bobby-mark.svg) center/contain no-repeat}
+.baubles li{position:absolute;width:11%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.baubles li::before{content:"";position:absolute;left:50%;top:-11%;width:30%;height:16%;transform:translateX(-50%);border-radius:2px 2px 1px 1px;background:rgba(245,196,81,.45);transition:background .3s}
+.baubles li::after{content:attr(data-when);position:absolute;left:50%;bottom:122%;z-index:3;padding:6px 10px;border-radius:8px;background:var(--ink);color:#fff;font:600 13px/1 var(--body);white-space:nowrap;opacity:0;transform:translate(-50%,4px);transition:opacity .2s,transform .2s;pointer-events:none}
+.baubles li:hover::after{opacity:1;transform:translate(-50%,0)}
+.baubles .b{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font:800 4.8cqw/1 var(--display);letter-spacing:-.04em;color:rgba(255,255,255,.85);background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.38),rgba(255,255,255,.07) 62%);border:1.5px solid rgba(255,255,255,.3);transform-origin:50% -14%}
+.baubles li.done::before,.baubles li.today::before{background:var(--gold)}
+.baubles li.done .b{border-color:transparent;color:#fff;background:radial-gradient(circle at 34% 28%,#ff8a8e,var(--red) 55%,var(--red-deep));box-shadow:0 6px 12px rgba(0,0,0,.35),inset -4px -6px 10px rgba(0,0,0,.2)}
+.baubles li.today .b{border-color:transparent;color:var(--ink);background:radial-gradient(circle at 34% 28%,#fff4cf,var(--gold) 55%,var(--gold-deep));box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.baubles li.done .b,.baubles li.today .b{animation:pop .6s var(--ease) both,sway 4.4s ease-in-out .6s infinite;animation-delay:0s,var(--sd,.6s)}
+.baubles li.today .b{animation:pop .6s var(--ease) both,sway 4.4s ease-in-out .6s infinite,glow 2s ease-out .6s infinite}
+@keyframes pop{0%{transform:scale(.55)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(245,196,81,.6),0 6px 14px rgba(0,0,0,.35)}70%,100%{box-shadow:0 0 0 2.6cqw rgba(245,196,81,0),0 6px 14px rgba(0,0,0,.35)}}
+
+/* enter */
+.enter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:5vw;align-items:start;padding-top:120px!important;padding-bottom:120px!important;scroll-margin-top:60px}
+.steps{margin-top:38px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:start;padding:22px 0;border-top:1px solid var(--line);font:700 clamp(20px,1.8vw,26px)/1.15 var(--display);letter-spacing:-.015em}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--gold);color:var(--ink);font:800 18px/1 var(--display);letter-spacing:0}
+.steps li small{display:block;margin-top:8px;font:400 16px/1.5 var(--body);letter-spacing:0;color:var(--soft)}
+.steps a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.already{margin-top:26px;padding:22px 24px;border-radius:20px;background:var(--gold);color:var(--ink)}
+.already b{display:block;font:800 23px/1.1 var(--display);letter-spacing:-.02em}
+.already p{margin-top:8px;font-size:16px;line-height:1.5}
+form.entry{position:relative;padding:clamp(24px,3vw,42px);border-radius:28px;background:#fbfaf6;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.32)}
+form.entry h3{font:800 clamp(30px,3vw,44px)/.95 var(--display);letter-spacing:-.035em;text-wrap:balance}
+.field{display:block;margin-top:20px}
+.field span{display:block;margin-bottom:8px;font:600 15px/1.2 var(--body)}
+.field span em{font-style:normal;font-weight:400;color:#5b7568}
+.field input,.field select{width:100%;height:54px;padding:0 16px;border:1.5px solid #c9d6cf;border-radius:14px;background:#fff;color:var(--ink);font:500 17px/1 var(--body);transition:border-color .2s,box-shadow .2s}
+.field select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306281c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center/18px}
+.field select:invalid{color:#5b7568}
+.field input::placeholder{color:#5b7568}
+.field input:focus,.field select:focus{outline:none;border-color:var(--pine2);box-shadow:0 0 0 4px rgba(20,90,63,.16)}
+.field input:user-invalid,.field select:user-invalid{border-color:var(--red)}
+.field-help{margin-top:8px;font-size:14px;line-height:1.45;color:#3d5a4c}
+.country-note{margin-top:10px;padding:12px 14px;border-radius:12px;background:#fff3d6;font-size:15px;line-height:1.45}
+.check{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;margin-top:16px;font-size:16px;line-height:1.4;cursor:pointer}
+.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--pine2)}
+.check a{text-decoration:underline;text-underline-offset:3px}
+form.entry .btn{margin-top:26px;background:var(--red);color:#fff}
+form.entry .btn:hover{background:var(--ink)}
+form.entry .btn[disabled]{background:#c9d3cd;color:#5b7568}
+form.entry .err{margin-top:12px;min-height:1.4em;font:600 15px/1.4 var(--body);color:var(--red-deep)}
+form.entry .fine{margin-top:4px;font-size:14px;line-height:1.5;color:#5b7568}
+.hp{position:absolute;left:-9999px}
+.done-msg{display:none;text-align:center;padding:34px 0 24px}
+.done-msg b{display:block;font:800 clamp(38px,3.6vw,56px)/.95 var(--display);letter-spacing:-.035em;color:var(--red)}
+.done-msg p{margin:14px auto 0;max-width:34ch;font-size:17px;line-height:1.5}
+form.entry.sent .fields{display:none}
+form.entry.sent .done-msg{display:block}
+.closed-msg{display:none;text-align:center;padding:34px 0 24px}
+.closed-msg b{display:block;font:800 clamp(38px,3.6vw,56px)/.95 var(--display);letter-spacing:-.035em;color:var(--red)}
+.closed-msg p{margin:14px auto 0;max-width:34ch;font-size:17px;line-height:1.5}
+form.entry.closed .fields,form.entry.closed .done-msg{display:none}
+form.entry.closed .closed-msg{display:block}
+
+/* rabbit rescues: the red band, with Bobby's mark watermarked behind it */
+.give{position:relative;overflow:hidden;isolation:isolate;background:var(--red);color:#fff;padding-top:120px!important;padding-bottom:130px!important;scroll-margin-top:60px}
+.give::after{content:"";position:absolute;z-index:-1;right:-6vw;bottom:-18%;width:min(52vw,640px);aspect-ratio:512/907;background:rgba(0,0,0,.09);-webkit-mask:url(/assets/brand/bobby-mark.svg) center/contain no-repeat;mask:url(/assets/brand/bobby-mark.svg) center/contain no-repeat;transform:rotate(-8deg)}
+.give-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:5vw;align-items:center;margin-top:44px}
+.pledge > div{display:flex;align-items:flex-end;gap:clamp(16px,2vw,28px);flex-wrap:wrap}
+.pledge > div + div{margin-top:18px}
+.pledge b{font:800 clamp(100px,12.5vw,210px)/.8 var(--display);letter-spacing:-.06em;color:var(--gold)}
+.pledge p{max-width:18ch;padding-bottom:.35em;font:800 clamp(22px,2.2vw,32px)/1.05 var(--display);letter-spacing:-.025em}
+.no-pressure{max-width:48ch;margin-top:34px;font-size:18px;line-height:1.55;color:#ffe9eb}
+.receipt-wrap{justify-self:center;width:min(100%,390px);transform:rotate(2.5deg);filter:drop-shadow(0 26px 34px rgba(60,0,10,.45))}
+.receipt{padding:28px 26px 40px;background:#fffdf7;color:var(--ink);font:500 16px/1.4 var(--body);font-variant-numeric:tabular-nums;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%}
+.receipt .r-head{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:14px;border-bottom:2px dashed #c9d6cf;font:800 20px/1 var(--display);letter-spacing:-.02em}
+.receipt .r-head span{font:600 13px/1 var(--body);letter-spacing:0;color:#5b7568}
+.receipt dl{margin:14px 0 0}
+.receipt dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0}
+.receipt dt{color:#3d5a4c}
+.receipt dd{margin:0;font-weight:700}
+.receipt .r-total{margin-top:6px;padding-top:14px!important;border-top:2px dashed #c9d6cf;font:800 19px/1.2 var(--display)}
+.receipt .r-total dt{color:var(--ink)}
+.receipt .r-total dd{color:var(--red)}
+.receipt .r-foot{margin-top:16px;font-size:13px;line-height:1.45;color:#5b7568}
+.give-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:80px}
+.give-grid > div{position:relative;padding:28px;border-radius:24px;background:rgba(98,6,20,.55);border:1px solid rgba(255,255,255,.12)}
+.give-grid .ic{display:grid;place-items:center;width:52px;height:52px;margin-bottom:20px;border-radius:16px;background:var(--gold);transform:rotate(-6deg)}
+.give-grid > div:nth-child(2) .ic{transform:rotate(5deg)}
+.give-grid .ic svg{width:28px;height:28px;stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.give-grid h3{font:800 clamp(26px,2.6vw,38px)/.95 var(--display);letter-spacing:-.03em;color:var(--gold)}
+.give-grid p{margin-top:12px;font-size:17px;line-height:1.5}
+
+/* faq + rules */
+.faq{padding-top:120px!important;padding-bottom:40px!important}
+.qa{max-width:980px;margin-top:40px;border-bottom:1px solid var(--line)}
+.qa details{border-top:1px solid var(--line)}
+.qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;font:700 clamp(20px,2vw,28px)/1.15 var(--display);letter-spacing:-.015em;transition:color .2s}
+.qa summary:hover{color:var(--accent)}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary svg{flex:none;width:22px;height:22px;stroke:var(--accent);stroke-width:2.4;transition:transform .35s var(--ease)}
+.qa details[open] summary svg{transform:rotate(45deg)}
+.qa details > div{max-width:68ch;padding:0 0 26px;font-size:17px;line-height:1.6;color:var(--soft)}
+.qa details > div p+p,.qa details > div ul+p,.qa details > div p+ul{margin-top:12px}
+.qa a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.countries{columns:3 12ch;column-gap:24px;margin:12px 0 0;padding:0;list-style:none;color:#fff}
+.countries li{padding:3px 0;break-inside:avoid}
+.rules{padding-top:110px!important;padding-bottom:120px!important;scroll-margin-top:60px}
+.legal{max-width:880px;margin-top:36px;padding:clamp(24px,3vw,46px);border-radius:24px;background:rgba(0,0,0,.18);border:1px solid var(--line)}
+.legal .must{font:700 16px/1.55 var(--body);padding-bottom:20px;border-bottom:1px solid var(--line)}
+.legal ol{counter-reset:r}
+.legal ol > li{counter-increment:r;padding:22px 0;border-bottom:1px solid var(--line)}
+.legal ol > li:last-child{border-bottom:0;padding-bottom:0}
+.legal h3{font:800 20px/1.2 var(--display);letter-spacing:-.01em}
+.legal h3::before{content:counter(r) ". ";color:var(--gold)}
+.legal p,.legal ul{margin-top:8px;font-size:16px;line-height:1.65;color:var(--soft)}
+.legal ul{padding-left:20px;list-style:disc}
+.legal ul li+li{margin-top:6px}
+.legal a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.disclaim{padding:28px var(--pad)!important;border-top:1px solid var(--line);font:500 14px/1.6 var(--body);color:var(--soft);text-align:center;text-wrap:balance}
+
+@media (max-width:980px){
+  .bm-hero{grid-template-columns:1fr;min-height:0;padding-top:120px!important;padding-bottom:60px!important}
+  .globe-wrap{width:min(86%,400px);order:-1;margin-bottom:6px}
+  .prize-grid{grid-template-columns:1fr}.plus{justify-self:center;line-height:.6}
+  .bm-days{grid-template-columns:1fr}
+  .tree{width:min(100%,480px)}
+  .enter{grid-template-columns:1fr}
+  .give-top{grid-template-columns:1fr}
+  .receipt-wrap{justify-self:start;margin-top:10px}
+  .give-grid{grid-template-columns:1fr;margin-top:56px}
+}
+@media (max-width:560px){
+  .card.shop .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .countries{columns:2}
+  .lights{top:58px}
+  .gift-tag{margin-left:30px;max-width:calc(100% - 30px)}
+  .gift-tag .paper{gap:14px;padding:14px 18px 14px 50px}
+  .gift-tag b{font-size:42px}
+  .gift-tag span{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  .gift,.rise,.bm-hero h1 .hop,.lights .bl,.tree .bulb.on,.tree.complete .rays,.globe.shaking .tilt,.baubles li .b{animation:none!important}
+}
+</style>
+</head>
+<body data-page="bobbymas">
+<div class="sky" aria-hidden="true"><canvas id="sky"></canvas><div class="torch"><canvas id="sky-hot"></canvas></div></div>
+<div class="glow" aria-hidden="true"></div>
+<canvas class="snow" id="snow" aria-hidden="true"></canvas>
+<header class="nav">
+  <a class="brand" href="/" aria-label="Bungi x Bobby, home"><span class="mark" aria-hidden="true"></span><span>bungi<span class="x">×</span>bobby</span></a>
+  <nav class="links" aria-label="Main">
+    <a href="/products.html" data-c="all">Shop all</a><a href="/products.html?c=hoodies" data-c="hoodies">Hoodies</a><a href="/products.html?c=sweatshirts" data-c="sweatshirts">Sweatshirts</a><a href="/products.html?c=tees" data-c="tees">Tees</a><a href="/products.html?c=joggers" data-c="joggers">Joggers</a><a href="/products.html?c=beanies" data-c="beanies">Beanies</a><span class="sep" aria-hidden="true"></span><a href="/bobbymas.html" aria-current="page">Bobbymas</a><a href="/bobbyz-wrld.html" data-p="game">Bobbyz Wrld</a><a href="/about.html" data-p="about">About</a>
+  </nav>
+  <a class="bag" href="/cart.html">Bag<b data-bag-count>0</b></a>
+</header>
+
+<main class="bm">
+  <!-- 1. hero -->
+  <section class="bm-hero" id="hero">
+    <div class="lights" id="lights" aria-hidden="true"></div>
+    <div>
+      <h1 class="rise">The <span class="n">12</span> days of <span class="b"><span class="snowy">Bobbymas</span><span class="hop" aria-hidden="true"></span></span></h1>
+      <p class="sub rise" style="--d:.12s">Every day from Dec 13 to Dec 24, one person wins any piece from the shop, plus a mystery item only 12 people will ever own.</p>
+      <div class="cta rise" style="--d:.22s">
+        <a class="btn" href="#enter">Enter the 12 Days of Bobbymas</a>
+        <a class="ul-link" href="#rules">Read the rules</a>
+      </div>
+      <a class="gift-tag rise" style="--d:.34s" href="#give"><span class="paper"><b>$50</b><span>to each of 12 rabbit rescues, guaranteed, plus 10% of every merch sale from Dec 13 to Dec 24.</span></span></a>
+    </div>
+    <div class="globe-wrap">
+    <button class="globe" id="globe" type="button" aria-label="Shake the snow globe with Bobby inside">
+      <svg class="puddle" viewBox="0 0 640 120" aria-hidden="true">
+        <path class="water" d="M70 72 C60 50 120 40 190 46 C240 30 330 34 400 42 C460 30 540 40 560 58 C600 60 632 70 626 84 C620 98 580 94 560 90 C520 104 470 108 420 102 C360 114 290 112 230 106 C170 112 100 104 86 92 C70 88 72 80 70 72 Z"/>
+        <path class="glint" d="M440 96 Q500 100 540 91"/><path class="glint" d="M150 97 Q190 103 228 99"/><path class="glint" d="M590 80 Q606 82 612 88"/>
+        <circle class="drop" cx="603" cy="106" r="6"/><circle class="drop" cx="622" cy="103" r="3.5"/><circle class="drop" cx="52" cy="97" r="4.5"/><circle class="drop" cx="588" cy="113" r="2.5"/>
+        <g class="paw" opacity=".9"><ellipse cx="34" cy="104" rx="5" ry="10" transform="rotate(70 34 104)"/><ellipse cx="38" cy="117" rx="5" ry="10" transform="rotate(70 38 117)"/><circle cx="12" cy="104" r="3.6"/><circle cx="16" cy="116" r="3.6"/></g>
+        <g class="paw" opacity=".55"><ellipse cx="-30" cy="112" rx="5" ry="10" transform="rotate(70 -30 112)"/><ellipse cx="-26" cy="125" rx="5" ry="10" transform="rotate(70 -26 125)"/><circle cx="-52" cy="112" r="3.6"/><circle cx="-48" cy="124" r="3.6"/></g>
+      </svg>
+      <span class="tilt">
+        <span class="dome">
+          <img src="/assets/bobby/bobbymas-ornament.webp" alt="" width="768" height="1024" fetchpriority="high">
+          <canvas aria-hidden="true"></canvas>
+          <span class="pile"></span>
+          <svg class="scene" id="scene" viewBox="0 0 100 100" aria-hidden="true"></svg>
+          <span class="glass"></span>
+          <span class="shine"></span>
+        </span>
+        <span class="base" aria-hidden="true">
+          <svg viewBox="0 0 400 150">
+            <defs>
+              <linearGradient id="gb-gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a87a1f"/><stop offset=".35" stop-color="#f7d57a"/><stop offset=".6" stop-color="#e2ad3c"/><stop offset="1" stop-color="#8e6417"/></linearGradient>
+              <linearGradient id="gb-red" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5c0816"/><stop offset=".3" stop-color="#c41f37"/><stop offset=".55" stop-color="#e2384f"/><stop offset="1" stop-color="#5c0816"/></linearGradient>
+              <linearGradient id="gb-plaque" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe4a2"/><stop offset="1" stop-color="#d9a238"/></linearGradient>
+            </defs>
+            <path d="M30 18 Q200 50 370 18 L373 44 Q200 80 27 44 Z" fill="url(#gb-gold)"/>
+            <path d="M27 44 Q200 80 373 44 L394 126 Q200 162 6 126 Z" fill="url(#gb-red)"/>
+            <path d="M60 60 Q70 100 58 136" stroke="rgba(255,255,255,.22)" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M6 126 Q200 162 394 126 L396 136 Q200 174 4 136 Z" fill="url(#gb-gold)"/>
+            <rect x="128" y="84" width="144" height="38" rx="7" fill="url(#gb-plaque)" stroke="#9a6d1b" stroke-width="1.5"/>
+            <text class="plaque" x="200" y="109" text-anchor="middle">BOBBYMAS 2026</text>
+          </svg>
+        </span>
+      </span>
+    </button>
+    <p class="shake-hint">Tap the globe to shake it</p>
+    </div>
+  </section>
+
+  <!-- 2. the prize -->
+  <section class="prizes">
+    <h2>Every winner <em>gets both.</em></h2>
+    <div class="prize-grid">
+      <a class="card shop" href="/products.html">
+        <h3>Any piece from the shop</h3>
+        <p>A hoodie, sweatshirt, tee, joggers or a beanie. You pick the piece and the size.</p>
+        <div class="row">
+          <img src="/assets/models/f3nt-friday-hoodie-worn.webp" alt="F3nt Friday hoodie, worn" loading="lazy" width="400" height="500">
+          <img src="/assets/flats/mitosis-monday-tee.webp" alt="Mitosis Monday tee" loading="lazy" width="500" height="500">
+          <img src="/assets/flats/cuffed-beanie-black.webp" alt="Bungi x Bobby cuffed beanie" loading="lazy" width="500" height="500">
+          <img src="/assets/models/bungi-x-bobby-logo-sweatshirt-worn.webp" alt="Bungi x Bobby logo sweatshirt, worn" loading="lazy" width="400" height="500">
+        </div>
+        <span class="link ul-link">Browse the shop</span>
+      </a>
+      <span class="plus" aria-hidden="true">+</span>
+      <div class="card mystery">
+        <h3>The mystery item</h3>
+        <p>Made just for the 12 Days of Bobbymas and numbered 01 to 12. Only 12 will ever exist, and it won't be sold in the shop. We'll show it when the first winner is announced, Dec 13 at 3pm ET.</p>
+        <div class="gift" aria-hidden="true"><span class="box"></span><span class="lid"></span><span class="rib"></span><span class="bow"></span><span class="q">?</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. the 12 days, as a tree that lights up to today -->
+  <section class="bm-days">
+    <div>
+      <h2>12 days, <em>12 winners.</em></h2>
+      <p class="tree-note">Every day at 3pm ET we draw a winner and hang a new ornament on the tree.</p>
+      <p class="tree-key">Day 1 is Sunday, Dec 13. Day 12 is Thursday, Dec 24. When the star lights up, all 12 winners have been drawn.</p>
+      <ul class="legend plain" aria-hidden="true">
+        <li><i class="k-drawn"></i>Winner drawn</li>
+        <li><i class="k-today"></i>Drawing today</li>
+        <li><i class="k-soon"></i>Coming up</li>
+      </ul>
+    </div>
+    <div class="tree" id="tree">
+      <svg viewBox="0 -16 100 128" aria-hidden="true">
+        <defs>
+          <linearGradient id="t1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34a06d"/><stop offset="1" stop-color="#1d7049"/></linearGradient>
+          <linearGradient id="t2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d9563"/><stop offset="1" stop-color="#186442"/></linearGradient>
+          <linearGradient id="t3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#278858"/><stop offset="1" stop-color="#125638"/></linearGradient>
+        </defs>
+        <ellipse cx="50" cy="105" rx="40" ry="4" fill="rgba(0,0,0,.28)"/>
+        <rect x="45" y="90" width="10" height="14" rx="1.2" fill="#5b3522"/>
+        <path d="M50 40 L93 92 Q86 97 78 93 Q70 98 61 94 Q50 99 39 94 Q30 98 22 93 Q14 97 7 92 Z" fill="url(#t3)"/>
+        <path d="M50 40 L93 92 Q86 97 78 93 Q70 98 61 94 Q55 96.5 50 97 Z" fill="rgba(0,0,0,.14)"/>
+        <path d="M50 22 L82 64 Q75 69 68 65 Q59 70 50 66 Q41 70 32 65 Q25 69 18 64 Z" fill="url(#t2)"/>
+        <path d="M50 22 L82 64 Q75 69 68 65 Q59 70 50 66 Z" fill="rgba(0,0,0,.14)"/>
+        <path d="M50 8 L71 38 Q64 42 57 39 Q50 43 43 39 Q36 42 29 38 Z" fill="url(#t1)"/>
+        <path d="M50 8 L71 38 Q64 42 57 39 Q50 43 50 43 Z" fill="rgba(0,0,0,.14)"/>
+        <g fill="none" stroke="rgba(10,30,20,.55)" stroke-width=".35">
+          <path class="garland" d="M32 34 Q50 40 68 33"/>
+          <path class="garland" d="M21 59 Q50 68 79 57"/>
+          <path class="garland" d="M11 86 Q50 97 89 84"/>
+        </g>
+        <g id="bulbs"></g>
+        <rect x="21" y="96" width="12" height="9" rx=".8" fill="#c41f37"/><rect x="20" y="94.4" width="14" height="2.6" rx=".6" fill="#a8142b"/><rect x="26" y="94.4" width="2" height="10.6" fill="#f5c451"/>
+        <ellipse cx="25.4" cy="93.6" rx="2" ry="1.1" fill="none" stroke="#f5c451" stroke-width=".9"/><ellipse cx="28.6" cy="93.6" rx="2" ry="1.1" fill="none" stroke="#f5c451" stroke-width=".9"/>
+        <rect x="33.5" y="99" width="8" height="6" rx=".6" fill="#f5c451"/><rect x="36.8" y="99" width="1.4" height="6" fill="#c41f37"/>
+        <rect x="59" y="97.5" width="11" height="7.5" rx=".7" fill="#eef3ee"/><rect x="58.4" y="96.2" width="12.2" height="2.2" rx=".5" fill="#dfe8e2"/><rect x="63.8" y="96.2" width="1.6" height="8.8" fill="#c41f37"/>
+        <clipPath id="starclip"><path d="M50 -8 L54 -0.5 L62.4 1 L56.5 7.1 L57.6 15.5 L50 11.8 L42.4 15.5 L43.5 7.1 L37.6 1 L46 -0.5 Z"/><rect x="0" y="-40" width="100" height="47"/></clipPath>
+        <clipPath id="starlow"><rect x="0" y="7" width="100" height="20"/></clipPath>
+        <linearGradient id="stargold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d99a2b"/></linearGradient>
+        <g transform="translate(50 5) scale(1.4) translate(-50 -5)">
+        <g class="rays" stroke="#f5c451" stroke-width=".6" stroke-linecap="round">
+          <path d="M50 -11 V-14.5"/><path d="M61.3 -6.3 L63.8 -8.8"/><path d="M38.7 -6.3 L36.2 -8.8"/><path d="M66 5 H69.5"/><path d="M34 5 H30.5"/>
+        </g>
+        <path d="M50 -8 L54 -0.5 L62.4 1 L56.5 7.1 L57.6 15.5 L50 11.8 L42.4 15.5 L43.5 7.1 L37.6 1 L46 -0.5 Z" fill="url(#stargold)"/>
+        <path class="star-frame" d="M50 -8 L54 -0.5 L62.4 1 L56.5 7.1 L57.6 15.5 L50 11.8 L42.4 15.5 L43.5 7.1 L37.6 1 L46 -0.5 Z"/>
+        <image class="star-pic" href="/assets/bobby/bobbymas-star-head.webp" x="37.4" y="-10" width="30" height="30" clip-path="url(#starclip)"/>
+        <path class="star-frame" d="M50 -8 L54 -0.5 L62.4 1 L56.5 7.1 L57.6 15.5 L50 11.8 L42.4 15.5 L43.5 7.1 L37.6 1 L46 -0.5 Z" clip-path="url(#starlow)"/>
+        </g>
+      </svg>
+      <span class="bun" aria-hidden="true"></span>
+      <ol class="baubles" id="cal" aria-label="The 12 drawing days, one winner each day at 3pm ET"></ol>
+    </div>
+  </section>
+
+  <!-- 4. enter -->
+  <section class="enter" id="enter">
+    <div>
+      <h2>Enter <em>once,</em> you're in all 12 draws.</h2>
+      <ol class="steps">
+        <li><div>Fill in the form.<small>One entry per person. If you don't win today, you're still in tomorrow's draw.</small></div></li>
+        <li><div>We draw a winner at 3pm ET every day.<small>Each winner is announced in our Instagram stories.</small></div></li>
+        <li><div>Winners get a message from us.<small>An email from <a href="mailto:bungi.bobby@gmail.com">bungi.bobby@gmail.com</a> and a DM from @bungi_bobby_the_rabbit. Reply within 48 hours to claim. We'll never ask you to pay, or for a password.</small></div></li>
+      </ol>
+      <div class="already">
+        <b>Already bought merch? You're already in.</b>
+        <p>Everyone who ordered before Dec 13 is entered automatically with their order email. You don't need to fill this in, and entering again doesn't add chances.</p>
+      </div>
+    </div>
+
+    <form class="entry" id="entry" name="bobbymas" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <input type="hidden" name="form-name" value="bobbymas">
+      <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <div class="fields">
+        <h3>Enter the 12 Days of Bobbymas</h3>
+        <label class="field"><span>Name</span><input name="name" autocomplete="name" required></label>
+        <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+        <label class="field"><span>Country</span>
+          <select name="country" id="country" autocomplete="country-name" required>
+            <option value="" disabled selected>Choose your country</option>
+            <option>Australia</option><option>Austria</option><option>Belgium</option><option>Canada</option><option>Czech Republic</option><option>Denmark</option><option>Finland</option><option>France</option><option>Germany</option><option>Hong Kong</option><option>Ireland</option><option>Israel</option><option>Italy</option><option>Japan</option><option>Malaysia</option><option>Netherlands</option><option>New Zealand</option><option>Norway</option><option>Poland</option><option>Portugal</option><option>Singapore</option><option>South Korea</option><option>Spain</option><option>Sweden</option><option>Switzerland</option><option>United Arab Emirates</option><option>United Kingdom</option><option>United States</option>
+            <option value="Other">Somewhere else</option>
+          </select>
+        </label>
+        <p class="country-note" id="country-note" hidden>We can only ship prizes to the countries in this list. You can still enter, but if you win we'll unfortunately have to draw someone else.</p>
+        <label class="field"><span>Instagram handle</span><input name="instagram" id="instagram" placeholder="@yourhandle" autocapitalize="off" autocorrect="off" spellcheck="false" required pattern="@?[A-Za-z0-9._]{1,30}" aria-describedby="ig-help"></label>
+        <p class="field-help" id="ig-help">Double-check the spelling. If your handle is misspelled, made up or isn't yours, we'll have to draw someone else.</p>
+        <label class="field"><span>A rabbit rescue or sanctuary you'd pick <em>(optional)</em></span><input name="charity" placeholder="e.g. your local rabbit rescue"></label>
+        <label class="check"><input type="checkbox" name="eligible" required><span>I'm 18 or older.</span></label>
+        <label class="check"><input type="checkbox" name="rules" required><span>I agree to the <a href="#rules">official rules</a>.</span></label>
+        <button class="btn wide" type="submit">Enter the 12 Days of Bobbymas</button>
+        <p class="err" id="err" role="alert"></p>
+        <p class="fine">No purchase necessary. One entry per person. We only use your details to run the giveaway and contact winners, and we never sell them.</p>
+      </div>
+      <div class="closed-msg" role="status">
+        <b>Entries are closed.</b>
+        <p>The last draw was Dec 24 at 3pm ET. Thanks to everyone who entered, and to the 12 rescues for everything they do.</p>
+      </div>
+      <div class="done-msg" role="status" tabindex="-1">
+        <b>You're in.</b>
+        <p>You're entered in every draw from now to Dec 24. Winners are announced in our stories at 3pm ET, so keep an eye on your inbox and DMs.</p>
+      </div>
+    </form>
+  </section>
+
+  <!-- 5. rabbit rescues -->
+  <section class="give" id="give">
+    <h2>12 days, 12 rabbit rescues.</h2>
+    <div class="give-top">
+      <div>
+        <div class="pledge">
+          <div><b>$50</b><p>to every rescue, guaranteed, even if we don't sell a thing.</p></div>
+          <div><b>+10%</b><p>of every dollar of merch sales from Dec 13 to Dec 24, split between them on top.</p></div>
+        </div>
+        <p class="no-pressure">We're a small business, so we wanted a promise we can keep however the 12 days go. You never have to buy anything to enter. But if you do pick something up, part of it goes straight to rabbits in need.</p>
+      </div>
+      <div class="receipt-wrap">
+        <div class="receipt">
+          <p class="r-head">bungi×bobby <span>For example</span></p>
+          <dl>
+            <div><dt>Guaranteed, $50 × 12</dt><dd>$600.00</dd></div>
+            <div><dt>Merch sold, Dec 13–24</dt><dd>$10,000.00</dd></div>
+            <div><dt>10% of sales</dt><dd>$1,000.00</dd></div>
+            <div class="r-total"><dt>To the rescues</dt><dd>$1,600.00</dd></div>
+            <div><dt>Each of the 12 rescues</dt><dd>$133.33</dd></div>
+          </dl>
+          <p class="r-foot">We'll post the real totals and the receipts once the donations go out, by Jan 1, 2027.</p>
+        </div>
+      </div>
+    </div>
+    <div class="give-grid">
+      <div>
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M12 13.4s-3-1.7-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.9-3 3.6-3 3.6z"/></svg></span>
+        <h3>You suggest</h3>
+        <p>Know a rescue that helped your bun? Name it in the entry form, or in the comments on our 12 Days of Bobbymas post.</p>
+      </div>
+      <div>
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m9.5 15 1.8 1.8 3.4-3.6"/></svg></span>
+        <h3>We pick one a day</h3>
+        <p>Each day's rescue gets a shout-out at 3pm ET, right alongside that day's winner.</p>
+      </div>
+      <div>
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12V4M12 12l6.9 4M12 12l-6.9 4"/></svg></span>
+        <h3>Split 12 ways</h3>
+        <p>When the 12 Days of Bobbymas ends, every rescue gets its $50 plus an equal share of the 10%, and we post the receipts.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. faq -->
+  <section class="faq">
+    <h2>Questions</h2>
+    <div class="qa">
+      <details><summary>When are winners picked?<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke-linecap="round"/></svg></summary><div><p>One winner is drawn at random every day at 3pm ET from Dec 13 to Dec 24, from everyone entered by then. The winner is announced in our Instagram stories right after.</p></div></details>
+      <details><summary>Do I have to buy anything?<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke-linecap="round"/></svg></summary><div><p>No. Entering is free, and buying something doesn't increase your chances. Past customers are entered once automatically, the same as one form entry.</p></div></details>
+      <details><summary>Which countries can win?<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke-linecap="round"/></svg></summary><div><p>You need to be 18 or older and live in one of these countries:</p>
+        <ul class="countries"><li>Australia</li><li>Austria</li><li>Belgium</li><li>Canada</li><li>Czech Republic</li><li>Denmark</li><li>Finland</li><li>France</li><li>Germany</li><li>Hong Kong</li><li>Ireland</li><li>Israel</li><li>Italy</li><li>Japan</li><li>Malaysia</li><li>Netherlands</li><li>New Zealand</li><li>Norway</li><li>Poland</li><li>Portugal</li><li>Singapore</li><li>South Korea</li><li>Spain</li><li>Sweden</li><li>Switzerland</li><li>United Arab Emirates</li><li>United Kingdom</li><li>United States</li></ul>
+        <p>We'd love to be able to ship to every country, but between shipping costs, customs and each country's giveaway laws, these are the places we can reliably get prizes to right now. If you live somewhere else and win, we'll unfortunately have to draw someone else.</p></div></details>
+      <details><summary>Can I win more than once?<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke-linecap="round"/></svg></summary><div><p>No, there's one prize per person. Once you win, you're out of the later draws, so 12 different people win.</p></div></details>
+      <details><summary>How will I know if I won?<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke-linecap="round"/></svg></summary><div><p>We'll email you from <a href="mailto:bungi.bobby@gmail.com">bungi.bobby@gmail.com</a> and DM you from @bungi_bobby_the_rabbit. Reply within 48 hours with your piece, your size and your shipping address. We'll never ask you to pay, or for a password. If an account or email address asks you to, it isn't us.</p><p>Make sure the Instagram handle you enter is spelled right and is really yours. If it's misspelled, made up or belongs to someone else, we'll have to draw someone else.</p></div></details>
+      <details><summary>What's the mystery item?<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke-linecap="round"/></svg></summary><div><p>We'll show it when the first winner is announced on Dec 13 at 3pm ET. There are only 12, each one is numbered, and it won't be sold.</p></div></details>
+      <details><summary>When will my prize ship?<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke-linecap="round"/></svg></summary><div><p>Prizes ship as soon as each winner claims their prize. Shipping is free to every country on the list.</p></div></details>
+      <details><summary>How does the donation work?<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke-linecap="round"/></svg></summary><div><p>Each of the 12 rabbit rescues and sanctuaries gets $50, guaranteed, even if we don't sell anything. On top of that, 10% of every dollar of merch sales from Dec 13 to Dec 24 is split evenly between them.</p><p>If we sell $10,000 of merch, that's $600 plus $1,000, so $1,600 in total, or about $133 to each rescue. We're a small business, so the $50 is the part we can promise no matter what. We'll make the donations by Jan 1, 2027 and post the receipts.</p></div></details>
+      <details><summary>Is this run by Instagram?<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke-linecap="round"/></svg></summary><div><p>No. The 12 Days of Bobbymas is run by Bungi x Bobby, and it isn't sponsored, endorsed or administered by, or associated with, Instagram or Meta.</p></div></details>
+    </div>
+  </section>
+
+  <!-- 7. official rules -->
+  <section class="rules" id="rules">
+    <h2>Official rules</h2>
+    <div class="legal">
+      <p class="must">NO PURCHASE NECESSARY TO ENTER OR WIN. A PURCHASE DOES NOT INCREASE YOUR CHANCES OF WINNING. VOID WHERE PROHIBITED. Prizes can only be awarded to people who are 18 or older and live in one of the Eligible Countries listed in section 3.</p>
+      <ol>
+        <li><h3>Sponsor</h3><p>The 12 Days of Bobbymas (the "Giveaway") is run by Bungi x Bobby ("Sponsor"), New York, United States. Questions: <a href="mailto:bungi.bobby@gmail.com">bungi.bobby@gmail.com</a>.</p></li>
+        <li><h3>Not affiliated with Instagram</h3><p>The Giveaway is in no way sponsored, endorsed or administered by, or associated with, Instagram or Meta Platforms, Inc. By entering, you release Instagram and Meta from any liability connected with the Giveaway.</p></li>
+        <li><h3>Who can win</h3><p>Residents of the following countries (the "Eligible Countries") who are 18 or older, or the age of majority where they live if higher, when they enter: Australia, Austria, Belgium, Canada, Czech Republic, Denmark, Finland, France, Germany, Hong Kong, Ireland, Israel, Italy, Japan, Malaysia, Netherlands, New Zealand, Norway, Poland, Portugal, Singapore, South Korea, Spain, Sweden, Switzerland, United Arab Emirates, United Kingdom and United States. Anyone may fill in the entry form, but if a person drawn does not live in an Eligible Country, they can't receive a prize and Sponsor will draw an alternate winner. Sponsor and Sponsor's immediate family and household members are not eligible. The Giveaway is void where prohibited or restricted by law.</p></li>
+        <li><h3>Dates</h3><p>Entries open on December 12, 2026 and close at 2:59 p.m. Eastern Time (ET) on December 24, 2026 (the "Giveaway Period"). There are 12 daily drawings, one at 3:00 p.m. ET on each day from December 13 to December 24, 2026.</p></li>
+        <li><h3>How to enter</h3><ul><li>Fill in the entry form at bobbytherabbit.com/bobbymas with your name, email, country and Instagram handle, and confirm you're 18 or older.</li><li>Your Instagram handle must be spelled correctly and belong to you. If a winner's handle is misspelled, made up or belongs to someone else, they can't receive a prize and Sponsor will draw an alternate winner.</li><li>Past customers: anyone who placed an order at bobbytherabbit.com before December 13, 2026 is automatically entered once using the email on their order, at no cost. A past customer who also fills in the form still has one entry. If a past customer wins and didn't fill in the form, Sponsor will contact them by email only.</li><li>Limit one entry per person, per email address and per Instagram account for the whole Giveaway. Entries made with multiple emails or accounts, bots, scripts or other automated means are void.</li><li>One entry counts in every drawing held after it is received, until that person wins.</li></ul></li>
+        <li><h3>Drawings and odds</h3><p>Each day at 3:00 p.m. ET, Sponsor will select one winner at random, using a random number generator, from all entries received by 2:59 p.m. ET that day that have not already won. Odds of winning depend on the number of entries received. Each person can win only one prize.</p></li>
+        <li><h3>Prizes</h3><p>There are 12 prizes, one per daily drawing. Each prize is (a) one item of the winner's choice from the bobbytherabbit.com shop, subject to available sizes and colours, with an approximate retail value of $25 to $81 depending on the item chosen (based on shop prices on December 12, 2026), and (b) one limited-edition Bobbymas mystery item, individually numbered 1 of 12 through 12 of 12. The mystery item is not sold and has no retail price. Mystery numbers are assigned in the order winners are drawn. The total approximate retail value of the 12 shop items is no more than $972. Each prize ships free to the winner's address in an Eligible Country as soon as the winner claims it. Delivery times vary by country. Any import duties, customs fees or local taxes are the winner's responsibility. No cash or other substitution, and prizes can't be transferred, except that Sponsor may substitute an item of equal or greater value if a prize becomes unavailable.</p></li>
+        <li><h3>Telling the winners</h3><p>Sponsor will contact each winner by email from bungi.bobby@gmail.com and by Instagram direct message from @bungi_bobby_the_rabbit on the day of their drawing. A winner must reply within 48 hours with their chosen item, size and a shipping address in an Eligible Country. If a winner doesn't reply in time, can't be reached, gave an Instagram handle that is misspelled or isn't theirs, doesn't live in an Eligible Country or is otherwise ineligible, the prize is forfeited and Sponsor will draw an alternate winner. A winner who lives in Canada must correctly answer a simple math question (for example, 6 × 4 + 10 − 2) before receiving a prize, as Canadian law requires for giveaways. Sponsor will never ask a winner for payment, card details or passwords.</p></li>
+        <li><h3>Publicity</h3><p>Sponsor will announce each winner by Instagram handle, or first name and last initial, in its Instagram stories. By accepting a prize, a winner agrees to this, unless the law where they live doesn't allow it.</p></li>
+        <li><h3>Rabbit rescue donations</h3><p>Separately from the Giveaway, Sponsor will donate to 12 rabbit rescues or sanctuaries chosen by Sponsor from suggestions made through the entry form and on Instagram, one announced on each day of the Giveaway. Each will receive (a) $50, guaranteed regardless of sales, for $600 in total, plus (b) an equal share of 10% of merch sales at bobbytherabbit.com made between 12:00 a.m. ET on December 13, 2026 and 11:59 p.m. ET on December 24, 2026. "Sales" means the price paid for merch, not counting shipping charges, sales tax or refunded orders. For example, $10,000 of sales means $600 plus $1,000, a total of $1,600, or about $133.33 to each rescue. Donations will be made by January 1, 2027, and receipts will be posted on Instagram. Suggesting a rescue is optional and has no effect on your chances of winning. Sponsor is not a charity and makes no claim that any donation is tax-deductible for anyone else.</p></li>
+        <li><h3>Your information</h3><p>Sponsor uses the information you give only to run the Giveaway, contact winners and ship prizes. It isn't sold or shared, except with the print and shipping partners that make and deliver a prize, and entry details are deleted within 90 days after the Giveaway ends.</p></li>
+        <li><h3>General conditions</h3><p>Sponsor may disqualify anyone who tampers with the entry process, breaks these rules or acts in a disruptive or unsportsmanlike way. If the Giveaway can't run as planned because of a technical problem, fraud or anything else beyond Sponsor's control, Sponsor may cancel, change or suspend it and award prizes from entries received before the problem. Sponsor isn't responsible for lost, late, incomplete or misdirected entries, messages or deliveries.</p></li>
+        <li><h3>Release and limitation of liability</h3><p>By entering, you agree to release Sponsor, Instagram and Meta from any claims, losses or damages arising from the Giveaway or from accepting or using a prize, to the fullest extent the law allows.</p></li>
+        <li><h3>Disputes</h3><p>These rules are governed by the laws of the State of New York, United States. Any dispute will be resolved individually, without a class action, in the state or federal courts located in New York, except where the law of the country you live in gives you the right to bring a claim there.</p></li>
+        <li><h3>Winners list</h3><p>For a list of winners, email <a href="mailto:bungi.bobby@gmail.com">bungi.bobby@gmail.com</a> with the subject "Bobbymas winners" by January 31, 2027.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <p class="disclaim">No purchase necessary. 18+. Prizes ship only to the countries listed in the rules. Void where prohibited. One prize per person. Not sponsored, endorsed or administered by, or associated with, Instagram or Meta.</p>
+</main>
+
+<footer>
+  <div class="foot-top">
+    <div>
+      <h3>Shop</h3>
+      <ul><li><a href="/products.html">Everything</a></li><li><a href="/products.html?c=hoodies">Hoodies</a></li><li><a href="/products.html?c=sweatshirts">Sweatshirts</a></li><li><a href="/products.html?c=tees">Tees</a></li><li><a href="/products.html?c=joggers">Joggers</a></li><li><a href="/products.html?c=beanies">Beanies</a></li></ul>
+    </div>
+    <div>
+      <h3>About</h3>
+      <ul><li><a href="/about.html">Bobby and Bungi</a></li><li><a href="/bobbymas.html">12 Days of Bobbymas</a></li><li><a href="/bobbyz-wrld.html">Bobbyz Wrld</a></li><li><a href="/about.html#work">Work with Bungi</a></li><li><a href="https://instagram.com/bungi_bobby_the_rabbit" rel="noopener">Instagram</a></li><li><a href="https://tiktok.com/@bungi__" rel="noopener">TikTok</a></li></ul>
+    </div>
+    <p class="promo">First order? <b>BUNGIXBOBBY</b> takes 10% off at checkout.<br>© 2026 Bungi x Bobby<br><a class="credit" href="/about.html#work">Designed by Bungi</a></p>
+  </div>
+  <a class="foot-word" href="/" aria-label="Bungi x Bobby, home">bungi<span class="x">×</span>bobby</a>
+</footer>
+
+<script src="/scripts/store.js?v=39"></script>
+<script src="/scripts/site.js?v=39"></script>
+<script>
+(function () {
+  'use strict';
+  // On the live site the form sends entries to Netlify Forms (Site > Forms > bobbymas, exportable as CSV).
+  // On a local preview it only shows "You're in." without sending anything.
+  const MOCKUP = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const START = new Date(2026, 11, 13); // Dec 13, 2026
+  const DAYS = 12;
+  const SUBMIT = 'Enter the 12 Days of Bobbymas';
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // which day it is: 0 before, 1..12 during, 13 after. ?today=2026-12-16 previews a date.
+  const q = new URLSearchParams(location.search).get('today');
+  const now = q ? new Date(q + 'T12:00:00') : new Date();
+  const day = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - START) / 864e5) + 1;
+
+  // ---- string lights across the top of the hero: swoops of wire with bulbs that twinkle ----
+  const hero = document.getElementById('hero'), lights = document.getElementById('lights'), nav = document.querySelector('.nav');
+  let lightsW = 0;
+  function drawLights() {
+    const w = hero.clientWidth;
+    if (w === lightsW) return;
+    lightsW = w;
+    lights.style.top = (nav ? nav.offsetHeight - 2 : 60) + 'px';
+    const swoops = w < 700 ? 2 : w < 1200 ? 3 : 4, s = w / swoops, sag = w < 700 ? 26 : 38;
+    let d = 'M-4 2';
+    for (let i = 0; i < swoops; i++) d += ` Q${(i + .5) * s} ${2 + sag * 2} ${(i + 1) * s + (i === swoops - 1 ? 4 : 0)} 2`;
+    const svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('width', w); svg.setAttribute('height', 70);
+    const wire = document.createElementNS(SVGNS, 'path');
+    wire.setAttribute('d', d); wire.setAttribute('class', 'wire');
+    svg.appendChild(wire);
+    lights.replaceChildren(svg);
+    const L = wire.getTotalLength(), gap = w < 700 ? 38 : 50;
+    let k = 0;
+    for (let at = gap / 2; at < L; at += gap, k++) {
+      const p = wire.getPointAtLength(at), g = document.createElementNS(SVGNS, 'g');
+      g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(k % 2 ? 8 : -8)})`);
+      g.innerHTML = `<rect class="cap" x="-2.6" y="-1" width="5.2" height="5" rx="1"/><ellipse class="bl c${k % 4}" cx="0" cy="10" rx="4.2" ry="6.4" style="animation-duration:${2.2 + (k * 7 % 10) / 5}s;animation-delay:-${(k * 13 % 17) / 5}s"/>`;
+      svg.appendChild(g);
+    }
+  }
+  drawLights();
+  addEventListener('resize', drawLights);
+
+  // ---- the snow globe: flakes drift down inside the glass; a tap shakes them up ----
+  const globe = document.getElementById('globe'), gc = globe.querySelector('canvas'), gx = gc.getContext('2d');
+  let gw = 0, flakes = [], gOn = true, gLast = 0;
+  const rr = (a, b) => a + Math.random() * (b - a);
+  function inside(f) { const dx = f.x - .5, dy = f.y - .5; return dx * dx + dy * dy < .2; }
+  function spawn(f, top) {
+    do { f.x = rr(.12, .88); f.y = top ? rr(.06, .3) : rr(.08, .8); } while (!inside(f));
+    f.vx = 0; f.vy = 0; f.r = rr(.004, .011); f.fall = rr(.03, .075); f.p = rr(0, 6.28); f.a = rr(.6, 1);
+    return f;
+  }
+  function gsize() {
+    const r = gc.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    gw = r.width; gc.width = gw * dpr; gc.height = gw * dpr; gx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  for (let i = 0; i < 120; i++) flakes.push(spawn({}, false));
+  function burst() { for (const f of flakes) { f.vx = rr(-.55, .55); f.vy = rr(-1.2, -.35); } }
+  function gdraw(t) {
+    gx.clearRect(0, 0, gw, gw);
+    gx.fillStyle = '#fff';
+    for (const f of flakes) {
+      gx.globalAlpha = f.a; gx.beginPath(); gx.arc(f.x * gw, f.y * gw, Math.max(1, f.r * gw), 0, 6.283); gx.fill();
+    }
+    gx.globalAlpha = 1;
+  }
+  function gstep(t) {
+    const dt = Math.min(.05, (t - gLast) / 1000 || 0); gLast = t;
+    for (const f of flakes) {
+      f.vx *= Math.exp(-1.6 * dt);
+      f.vy += (f.fall - f.vy) * Math.min(1, 1.5 * dt);
+      f.x += (f.vx + Math.sin(t / 900 + f.p) * .02) * dt;
+      f.y += f.vy * dt;
+      const dx = f.x - .5, dy = f.y - .5, d = Math.hypot(dx, dy);
+      if (d > .47) { f.x = .5 + dx / d * .47; f.y = .5 + dy / d * .47; f.vx *= -.4; f.vy = Math.abs(f.vy) * .3; }
+      if (f.y > .83) spawn(f, true);
+    }
+    gdraw(t);
+    if (gOn && !document.hidden) requestAnimationFrame(gstep); else gLast = 0;
+  }
+  gsize(); addEventListener('resize', gsize);
+  if (still) { gdraw(0); }
+  else {
+    new IntersectionObserver(([e]) => { const was = gOn; gOn = e.isIntersecting; if (gOn && !was) requestAnimationFrame(gstep); }).observe(globe);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && gOn) requestAnimationFrame(gstep); });
+    burst(); requestAnimationFrame(gstep);
+  }
+  globe.addEventListener('click', () => {
+    if (still) return;
+    globe.classList.remove('shaking'); void globe.offsetWidth; globe.classList.add('shaking');
+    setTimeout(burst, 120);
+  });
+
+  // ---- a little winter scene inside the globe: pines buried in the snow, a present, a candy cane ----
+  (function () {
+    const tree = (cx, by, h, c) => {
+      const t = [[1, .55, .24], [.78, .28, .33], [.55, 0, .42]];
+      let out = `<rect x="${cx - .8}" y="${by - 1.6}" width="1.6" height="2.6" fill="#5b3522"/>`;
+      for (const [a, b, w] of t.slice().reverse()) {
+        const ay = by - h * a, byy = by - h * b - 1.2, hw = h * w;
+        out += `<path d="M${cx} ${ay} L${cx + hw} ${byy} Q${cx} ${byy + 1.4} ${cx - hw} ${byy} Z" fill="${c}"/>`;
+        out += `<path d="M${cx} ${ay} L${cx + hw * .4} ${ay + (byy - ay) * .4} Q${cx} ${ay + (byy - ay) * .5} ${cx - hw * .4} ${ay + (byy - ay) * .4} Z" fill="#f4fbf7"/>`;
+      }
+      return out;
+    };
+    document.getElementById('scene').innerHTML =
+      tree(22, 85, 17, '#1d6a45') + tree(31.5, 86, 10, '#257a50') + tree(79, 84, 24, '#175a3a') + tree(88, 82.5, 13, '#1f6b46') +
+      '<rect x="63" y="80.5" width="7" height="5" rx=".5" fill="#c41f37"/><rect x="65.9" y="80.5" width="1.2" height="5" fill="#f5c451"/><rect x="63" y="82.4" width="7" height="1" fill="#f5c451"/>' +
+      '<ellipse cx="65.6" cy="79.9" rx="1.3" ry=".8" fill="none" stroke="#f5c451" stroke-width=".7"/><ellipse cx="67.4" cy="79.9" rx="1.3" ry=".8" fill="none" stroke="#f5c451" stroke-width=".7"/>' +
+      '<path d="M56 86 V77.5 Q56 74.6 58.6 74.6 Q61.2 74.6 61.2 77.2" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<path d="M56 86 V77.5 Q56 74.6 58.6 74.6 Q61.2 74.6 61.2 77.2" fill="none" stroke="#c41f37" stroke-width="1.5" stroke-dasharray="1.1 1.1"/>';
+  })();
+
+  // ---- the tree: day 1 hangs bottom left, day 12 near the top; positions are in the SVG's 100x112 units ----
+  const SPOTS = [[22, 85], [40, 87], [60, 87], [78, 85], [31, 69], [50, 71], [69, 69], [36, 51], [50, 53], [64, 51], [43, 31], [57, 31]];
+  const tree = document.getElementById('tree'), cal = document.getElementById('cal');
+  const items = SPOTS.map(([x, y], i) => {
+    const d = new Date(START); d.setDate(d.getDate() + i);
+    const n = i + 1, li = document.createElement('li');
+    const state = n < day ? 'done' : n === day ? 'today' : 'soon';
+    const when = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    li.style.left = x + '%'; li.style.top = ((y + 16) / 128 * 100) + '%';
+    li.style.setProperty('--sd', (-(i * 0.73) % 4.4).toFixed(2) + 's');
+    li.dataset.when = `Day ${n} · ${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`;
+    li.setAttribute('aria-label', `Day ${n}, ${when}: ${state === 'done' ? 'winner drawn' : state === 'today' ? 'drawing today at 3pm ET' : 'coming up'}`);
+    if (state === 'today') li.setAttribute('aria-current', 'date');
+    li.innerHTML = `<span class="b" aria-hidden="true">${n}</span>`;
+    cal.appendChild(li);
+    return { li, state };
+  });
+  // string lights on the garlands, lit from the bottom up as the days fill in
+  const bulbG = document.getElementById('bulbs'), bulbs = [];
+  tree.querySelectorAll('.garland').forEach((path) => {
+    const L = path.getTotalLength(), n = Math.round(L / 4.2);
+    for (let i = 0; i <= n; i++) {
+      const p = path.getPointAtLength(L * i / n), c = document.createElementNS(SVGNS, 'circle');
+      c.setAttribute('cx', p.x.toFixed(2)); c.setAttribute('cy', p.y.toFixed(2)); c.setAttribute('r', '1.05');
+      c.setAttribute('class', `bulb c${(i + bulbs.length) % 4}`);
+      c.style.animationDelay = `-${(i * 0.37) % 2.6}s`;
+      bulbG.appendChild(c); bulbs.push({ c, y: p.y });
+    }
+  });
+  bulbs.sort((a, b) => b.y - a.y);
+  const lit = Math.max(0, Math.min(DAYS, day));
+  function setBulbs(frac) { const k = Math.round(bulbs.length * frac); bulbs.forEach((b, i) => b.c.classList.toggle('on', i < k)); }
+  let timers = [];
+  function lightUp() {
+    timers.forEach(clearTimeout); timers = [];
+    items.forEach(({ li }) => li.classList.remove('done', 'today'));
+    tree.classList.remove('complete'); setBulbs(0);
+    const steps = items.filter((it) => it.state !== 'soon');
+    if (still) { steps.forEach(({ li, state }) => li.classList.add(state)); setBulbs(lit / DAYS); tree.classList.toggle('complete', day > DAYS); return; }
+    steps.forEach(({ li, state }, i) => {
+      timers.push(setTimeout(() => { li.classList.add(state); setBulbs((i + 1) / DAYS); }, 250 + i * 190 + (state === 'today' ? 220 : 0)));
+    });
+    if (day > DAYS) timers.push(setTimeout(() => tree.classList.add('complete'), 250 + steps.length * 190 + 300));
+  }
+  let played = false;
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && !played) { played = true; lightUp(); } }, { threshold: .35 }).observe(tree);
+  tree.addEventListener('click', lightUp);
+
+  // ---- the entry form ----
+  const form = document.getElementById('entry'), err = document.getElementById('err'), btn = form.querySelector('button[type=submit]');
+  // entries close at 2:59pm ET on Dec 24 (19:59 UTC), as the rules say
+  const CLOSES = Date.UTC(2026, 11, 24, 19, 59);
+  if ((q ? now.getTime() : Date.now()) >= CLOSES) form.classList.add('closed');
+  const country = document.getElementById('country'), note = document.getElementById('country-note');
+  country.addEventListener('change', () => { note.hidden = country.value !== 'Other'; });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.textContent = '';
+    if (Date.now() >= CLOSES && !q) { form.classList.add('closed'); return; }
+    if (!form.checkValidity()) {
+      const bad = form.querySelector(':invalid');
+      err.textContent = bad.type === 'checkbox' ? 'Tick both boxes to enter.'
+        : bad.name === 'country' ? 'Choose your country to enter.'
+        : bad.name === 'instagram' ? (bad.value ? 'That handle doesn’t look right. Instagram handles only use letters, numbers, dots and underscores.' : 'Add your Instagram handle to enter.')
+        : bad.type === 'email' && bad.value ? 'That email doesn’t look right. Check it and try again.'
+        : 'Add your name and email to enter.';
+      bad.focus();
+      return;
+    }
+    const ig = document.getElementById('instagram');
+    ig.value = '@' + ig.value.trim().replace(/^@/, '').toLowerCase();
+    btn.disabled = true; btn.textContent = 'Entering…';
+    if (!MOCKUP) {
+      try {
+        const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)).toString() });
+        if (!r.ok) throw new Error(r.status);
+      } catch (x) {
+        btn.disabled = false; btn.textContent = SUBMIT;
+        err.textContent = 'That didn’t go through. Check your connection and try again.';
+        return;
+      }
+    }
+    form.classList.add('sent');
+    form.querySelector('.done-msg').focus();
+  });
+
+  // ---- page snow: one canvas, a fixed seed, paused when the tab is hidden ----
+  const cv = document.getElementById('snow'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, pf = [];
+  const rnd = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  function size() {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const r = rnd(42), n = Math.round(Math.min(150, W * H / 9500));
+    pf = Array.from({ length: n }, () => ({ x: r() * W, y: r() * H, r: 1 + r() * 2.4, v: 18 + r() * 38, s: 10 + r() * 24, p: r() * 6.28, a: 0.3 + r() * 0.5 }));
+  }
+  function frame(t) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    for (const f of pf) {
+      const y = (f.y + f.v * t / 1000) % (H + 10), x = f.x + Math.sin(t / 1700 + f.p) * f.s;
+      ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(x, y - 5, f.r, 0, 6.283); ctx.fill();
+    }
+    if (!still && !document.hidden) requestAnimationFrame(frame);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !still) requestAnimationFrame(frame); });
+  size(); addEventListener('resize', size); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
