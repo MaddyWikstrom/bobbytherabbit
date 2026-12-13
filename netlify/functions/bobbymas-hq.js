@@ -69,6 +69,7 @@ function shopify() {
     if (!r.ok || j.errors) {
       const msg = JSON.stringify(j.errors || r.status);
       const said = (Array.isArray(j.errors) ? j.errors.map((e) => e.message).join(' ') : msg).slice(0, 200);
+      if (/only available on Shopify/i.test(msg)) throw Object.assign(new Error('Shopify only shares buyers’ names and emails with apps on the Shopify, Advanced and Plus plans. Load your orders export in the Data tab instead.'), { plan: true });
       if (/protected customer data|not approved to access/i.test(msg)) throw new Error('The Shopify app needs access to protected customer data (name, email, address). Shopify said: ' + said);
       if (/scope|read_orders/i.test(msg)) throw new Error('The Shopify app needs the read_orders permission. Shopify said: ' + said);
       throw new Error('Shopify error: ' + said);
@@ -98,7 +99,7 @@ async function shopifyBuyers() {
       if (!d.orders.pageInfo.hasNextPage) break;
       cursor = d.orders.pageInfo.endCursor;
     }
-  } catch (e) { return { error: e.message }; }
+  } catch (e) { return e.plan ? { error: e.message, plan: true } : { error: e.message }; }
   const oldest = entries[0] && entries[0].at;
   const note = [noEmail ? `${noEmail} order${noEmail === 1 ? ' has' : 's have'} no email and can’t be entered.` : '',
     oldest && Date.parse(BUYERS_BEFORE) - Date.parse(oldest) < 61 * 864e5 && Date.now() - Date.parse(oldest) > 58 * 864e5 ? 'Only orders from the last 60 days came through. If you had orders before that, add the read_all_orders permission to the Shopify app.' : ''].filter(Boolean).join(' ');

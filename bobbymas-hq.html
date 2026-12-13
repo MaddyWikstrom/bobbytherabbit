@@ -350,6 +350,19 @@ details.how li{margin:4px 0}
         <li>Drop that file on this box. Do it again before each draw; a new file replaces the old list, and your winners and notes stay.</li>
       </ol><p class="small muted">Netlify sorts obvious bot entries into a separate Spam list on its own (the page also has a hidden bot trap). Those never reach this file.</p></details>
     </div>
+    <div class="card" id="buyCard">
+      <h3>Past buyers (ordered before Dec 13)</h3>
+      <div class="drop" id="bdrop">
+        <p style="margin:0 0 12px"><b>Drop the Shopify orders export here</b><br><span class="muted small">or</span></p>
+        <label class="btn grn">Choose the file<input type="file" id="bfile" accept=".csv,text/csv" class="hidden"></label>
+      </div>
+      <p class="small muted" id="bInfo" style="margin:12px 0 0"></p>
+      <details class="how" style="margin-top:14px"><summary>Where to get the file</summary><ol>
+        <li>In your Shopify admin, go to <b>Orders</b> and click <b>Export</b>.</li>
+        <li>Choose <b>All orders</b> and <b>CSV for Excel, Numbers, or other spreadsheet programs</b>, then <b>Export orders</b>.</li>
+        <li>Drop the file here once, after midnight on Dec 13 so every order before the cutoff is in it.</li>
+      </ol><p class="small muted">Only orders placed before Dec 13 (midnight ET) count. Cancelled and test orders are skipped, and each email is one person, however many orders they placed. The file stays on this computer; HQ only keeps what it needs for the draw.</p></details>
+    </div>
     <div class="card">
       <h3>2. Keep a copy</h3>
       <p class="small muted" style="margin-top:0">Save a backup after each draw. If you clear your browser or switch computers, restore it here.</p>
@@ -438,6 +451,37 @@ function entriesFromCSV(text) {
     out.push({ id: g('id') || 'row' + (i + 1), at: t && !isNaN(t) ? t.toISOString() : null, name: g('name'), email: g('email'), country: g('country'), ig: g('ig'), rescue: g('rescue') });
   });
   return out;
+}
+
+// Shopify orders export: one row per line item; order fields sit on the order's first row
+const BUYERS_BEFORE = Date.parse('2026-12-13T05:00:00Z');
+const COUNTRY = { AU: 'Australia', AT: 'Austria', BE: 'Belgium', CA: 'Canada', CZ: 'Czech Republic', DK: 'Denmark', FI: 'Finland', FR: 'France', DE: 'Germany', HK: 'Hong Kong', IE: 'Ireland', IL: 'Israel', IT: 'Italy', JP: 'Japan', MY: 'Malaysia', NL: 'Netherlands', NZ: 'New Zealand', NO: 'Norway', PL: 'Poland', PT: 'Portugal', SG: 'Singapore', KR: 'South Korea', ES: 'Spain', SE: 'Sweden', CH: 'Switzerland', AE: 'United Arab Emirates', GB: 'United Kingdom', US: 'United States' };
+function buyersFromShopifyCSV(text) {
+  const rows = parseCSV(text);
+  if (rows.length < 2) throw new Error('That file has no orders in it.');
+  const head = rows[0].map((h) => h.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''));
+  const col = (n) => head.indexOf(n);
+  const C = { name: col('name'), email: col('email'), at: col('created_at'), cancelled: col('cancelled_at'), pay: col('payment_method'), ship: col('shipping_name'), bill: col('billing_name'), sc: col('shipping_country'), bc: col('billing_country') };
+  if (C.name < 0 || C.email < 0 || C.at < 0 || col('financial_status') < 0) throw new Error('This doesn’t look like a Shopify orders export (it needs Name, Email, Financial Status and Created at columns).');
+  const orders = new Map();
+  for (const r of rows.slice(1)) {
+    const id = (r[C.name] || '').trim(); if (!id) continue;
+    const o = orders.get(id) || {}; orders.set(id, o);
+    for (const k of Object.keys(C)) if (C[k] >= 0 && !o[k] && (r[C[k]] || '').trim()) o[k] = r[C[k]].trim();
+  }
+  const out = [], seen = new Set(); let late = 0, cancelled = 0, test = 0, noEmail = 0, repeat = 0;
+  for (const [id, o] of orders) {
+    const at = Date.parse((o.at || '').replace(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d(?::\d\d)?) ?([+-]\d\d):?(\d\d)$/, '$1T$2$3:$4'));
+    if (isNaN(at) || at >= BUYERS_BEFORE) { late++; continue; }
+    if (o.cancelled) { cancelled++; continue; }
+    if (/bogus|test/i.test(o.pay || '')) { test++; continue; }
+    if (!o.email) { noEmail++; continue; }
+    const raw = o.sc || o.bc || '', code = raw.toUpperCase();
+    if (seen.has(o.email.toLowerCase())) repeat++; else seen.add(o.email.toLowerCase());
+    out.push({ id: 'order:' + id, at: new Date(at).toISOString(), name: o.ship || o.bill || '', email: o.email, country: COUNTRY[code] || raw, ig: '', rescue: '', ip: '', src: 'order', order: id });
+  }
+  out.sort((a, b) => a.at.localeCompare(b.at));
+  return { entries: out, people: seen.size, skipped: { late, cancelled, test, noEmail }, repeat };
 }
 
 // ---------- people (entries merged by email or Instagram) ----------
@@ -552,6 +596,7 @@ function renderOverview() {
   if (LIVE && LIVEERR.length) todo.unshift(['now', 'Fix the live connection', LIVEERR.join(' '), 'data']);
   if (!LIVE && S.loadedAt && now - new Date(S.loadedAt) > 6 * 3600e3 && now < drawTime(12).getTime() + 3600e3) todo.push(['soon', 'Load a fresh export before the next draw', `The entries here are from ${dur(new Date(S.loadedAt) - now)}.`, 'data']);
   if (!has && !LIVE) todo.push(['now', 'Load the entries from Netlify', 'Data tab, about a minute.', 'data']);
+  if (!(S.buyers || []).length && now < drawTime(1).getTime() + 3600e3 && (!LIVE || (LIVEINFO && LIVEINFO.buyers && LIVEINFO.buyers.plan))) todo.push(['now', 'Load past buyers before the first draw', 'Export your Shopify orders and drop the file in the Data tab. Your rules say they’re already entered.', 'data']);
   for (let d = 1; d <= 12; d++) {
     const a = activeDraw(d), due = drawTime(d).getTime();
     if (!a && now >= due) todo.push(['now', `Draw day ${d} (${dayLabel(d)})`, `It was due ${dur(due - now)}.`, 'draw', d]);
@@ -775,7 +820,7 @@ function renderRescues() {
 function renderAll() {
   buildPeople();
   document.body.classList.toggle('recording', S.rec);
-  renderClock(); renderOverview(); renderDraw(); renderWinners(); renderEntries(); renderRescues();
+  renderClock(); renderOverview(); renderDraw(); renderWinners(); renderEntries(); renderRescues(); buyersInfo();
   $('loadInfo').innerHTML = S.loadedAt ? `Loaded <b>${esc(S.fileName || 'export')}</b>: ${S.entries.length.toLocaleString()} submissions, ${PEOPLE.length.toLocaleString()} people, ${fmtET(S.loadedAt, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET.` : '';
 }
 
@@ -819,6 +864,24 @@ async function loadFile(f) {
   } catch (e) { toast(e.message); $('loadInfo').textContent = e.message; }
 }
 $('file').onchange = (e) => e.target.files[0] && loadFile(e.target.files[0]);
+function buyersInfo() {
+  const b = S.buyersFile;
+  $('bInfo').textContent = b ? `${b.people.toLocaleString()} past buyers entered (${S.buyers.length.toLocaleString()} orders), from ${b.name}, loaded ${fmtET(b.at)}.${b.note ? ' ' + b.note : ''}` : 'Not loaded yet.';
+}
+async function loadBuyers(f) {
+  try {
+    const x = buyersFromShopifyCSV(await f.text()), k = x.skipped;
+    const note = [k.late && `${k.late} placed on or after Dec 13`, k.cancelled && `${k.cancelled} cancelled`, k.test && `${k.test} test`, k.noEmail && `${k.noEmail} with no email`].filter(Boolean);
+    S.buyers = x.entries; S.buyersFile = { name: f.name, at: new Date().toISOString(), people: x.people, note: note.length ? 'Skipped: ' + note.join(', ') + '.' : '' };
+    save(); renderAll(); buyersInfo(); if (LIVE) renderLive();
+    toast(`${x.people} past buyers entered`);
+  } catch (e) { toast(e.message); $('bInfo').textContent = e.message; }
+}
+$('bfile').onchange = (e) => e.target.files[0] && loadBuyers(e.target.files[0]);
+const bdrop = $('bdrop');
+['dragenter', 'dragover'].forEach((t) => bdrop.addEventListener(t, (e) => { e.preventDefault(); bdrop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) => bdrop.addEventListener(t, (e) => { e.preventDefault(); bdrop.classList.remove('over'); }));
+bdrop.addEventListener('drop', (e) => e.dataTransfer.files[0] && loadBuyers(e.dataTransfer.files[0]));
 const drop = $('drop');
 ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
@@ -852,8 +915,9 @@ async function pull(pw, quiet) {
   LIVEERR = [];
   if (j.forms.error) LIVEERR.push('Entries: ' + j.forms.error);
   else { S.entries = j.forms.entries; S.loadedAt = j.at; S.fileName = 'live from Netlify'; }
-  if (j.buyers && j.buyers.error) LIVEERR.push('Past buyers: ' + j.buyers.error);
-  else if (j.buyers) S.buyers = j.buyers.entries;
+  if (j.buyers && j.buyers.plan) { /* Shopify plan can't share buyer emails: buyers come from the orders export */ }
+  else if (j.buyers && j.buyers.error) LIVEERR.push('Past buyers: ' + j.buyers.error);
+  else if (j.buyers) { S.buyers = j.buyers.entries; S.buyersFile = null; }
   if (j.sales.error) LIVEERR.push('Sales: ' + j.sales.error);
   else { S.sales = String(j.sales.total); SALESLIVE = j.sales; }
   LIVEINFO = j; save(); $('sales').value = S.sales; renderAll(); renderLive();
@@ -867,7 +931,7 @@ function renderLive() {
   $('noDataTxt').textContent = LIVEERR.length ? 'The live connection has a problem. See the Data tab.' : 'Entries appear here as soon as people fill in the form.';
   const f = LIVEINFO && LIVEINFO.forms, sl = LIVEINFO && LIVEINFO.sales, by = LIVEINFO && LIVEINFO.buyers;
   $('liveInfo').innerHTML = `<p style="margin:0 0 6px"><b>Entries:</b> ${f ? (f.error ? `<span style="color:var(--bad)">${esc(f.error)}</span>` : `${f.entries.length.toLocaleString()} submissions from Netlify Forms${f.note ? ' · ' + esc(f.note) : ''}`) : '…'}</p>
-    <p style="margin:0 0 6px"><b>Past buyers:</b> ${by ? (by.error ? `<span style="color:var(--bad)">${esc(by.error)}</span>` : `${by.entries.length.toLocaleString()} orders before Dec 13, each entered once by email${by.note ? ' · ' + esc(by.note) : ''}`) : '…'}</p>
+    <p style="margin:0 0 6px"><b>Past buyers:</b> ${by && by.plan ? (S.buyersFile ? `${S.buyersFile.people.toLocaleString()} people from your Shopify orders export (below). Shopify doesn’t share buyer emails with apps on your plan, so this file is how they get in.` : `<span style="color:var(--bad)">Not loaded.</span> Shopify doesn’t share buyer emails with apps on your plan, so load your orders export below.`) : by ? (by.error ? `<span style="color:var(--bad)">${esc(by.error)}</span>` : `${by.entries.length.toLocaleString()} orders before Dec 13, each entered once by email${by.note ? ' · ' + esc(by.note) : ''}`) : '…'}</p>
     <p style="margin:0 0 6px"><b>Sales Dec 13–24:</b> ${sl ? (sl.error ? `<span style="color:var(--bad)">${esc(sl.error)}</span> Type the total in Rescues &amp; money instead.` : `${money(sl.total)} ${esc(sl.currency)} from ${sl.orders} orders (Shopify, after discounts and refunds, before shipping and tax)`) : '…'}</p>
     <p class="muted" style="margin:0">Refreshes every 2 minutes. Winners, notes and rescues are saved in this browser, so save a backup if you switch devices.</p>`;
   const sales = $('sales'); sales.readOnly = !!SALESLIVE; sales.title = SALESLIVE ? 'Live from Shopify' : '';
