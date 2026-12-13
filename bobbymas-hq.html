@@ -243,7 +243,8 @@ details.how li{margin:4px 0}
   </div>
   <div class="grid g2" style="margin-top:16px">
     <div class="card"><h3>Where people live</h3><ul class="hbars" id="countries"></ul></div>
-    <div class="card"><h3>Rescues people suggested</h3><ul class="hbars" id="suggested"></ul><p class="small muted" style="margin:12px 0 0">Spelling is matched loosely. Pick from these in <a href="#" data-go="rescues">Rescues</a>.</p></div>
+    <div class="card"><h3>Rescues people suggested</h3><ul class="hbars" id="suggested"></ul><form id="addSugg" style="display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap"><input class="in" id="sgName" placeholder="Rescue from the comments" style="flex:2 1 180px"><input class="in" id="sgUrl" placeholder="@handle or link" style="flex:1 1 120px"><button class="btn" type="submit">Add</button></form>
+    <p class="small muted" style="margin:12px 0 0">Spelling is matched loosely. Pick from these in <a href="#" data-go="rescues">Rescues</a>.</p></div>
   </div>
 </section>
 
@@ -400,7 +401,7 @@ const DISPOSABLE = /@(mailinator|guerrillamail|10minutemail|tempmail|temp-mail|y
 
 // ---------- state ----------
 const KEY = 'bobbymas-hq-v1';
-const blank = () => ({ entries: [], buyers: [], loadedAt: null, fileName: '', days: Array.from({ length: 12 }, () => ({ draws: [] })), rescues: Array.from({ length: 12 }, () => ({ name: '', url: '', pay: '', status: 'none', receipt: '' })), sales: '', dq: {}, rec: false });
+const blank = () => ({ entries: [], buyers: [], loadedAt: null, fileName: '', days: Array.from({ length: 12 }, () => ({ draws: [] })), rescues: Array.from({ length: 12 }, () => ({ name: '', url: '', pay: '', status: 'none', receipt: '' })), sales: '', dq: {}, rec: false, extraSugg: [] });
 let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = blank(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Couldn’t save in this browser. Save a backup.'); } };
@@ -623,14 +624,27 @@ function renderOverview() {
   // suggestions
   const sg = suggestions();
   const smax = Math.max(1, ...sg.map((x) => x.n));
-  $('suggested').innerHTML = sg.length ? sg.slice(0, 10).map((x) => `<li><span class="lab" title="${esc(x.label)}">${esc(x.label)}</span><span class="tr"><span class="fl" style="width:${(x.n / smax) * 100}%;display:block"></span></span><span class="n">${x.n}</span></li>`).join('') : '<li class="muted">No suggestions yet.</li>';
+  $('suggested').innerHTML = sg.length ? sg.slice(0, 12).map((x) => `<li><span class="lab" title="${esc(x.label + (x.url ? ' · ' + x.url : '') + (x.src ? ' · from ' + x.src : ''))}">${esc(x.label)}${x.src ? ` <span class="small muted">· ${esc(x.src)}</span>` : ''}</span><span class="tr"><span class="fl" style="width:${(x.n / smax) * 100}%;display:block"></span></span><span class="n">${x.n}</span></li>`).join('') : '<li class="muted">No suggestions yet.</li>';
 }
+// Rescues named outside the entry form (Instagram comments, or added by Bungi).
+// Add more here, or with the box under "Rescues people suggested" (that one saves in this browser only).
+const COMMENT_RESCUES = [
+  { label: 'Happy Hops (San Antonio, TX)', url: 'happyhops.org', src: 'you' },
+  { label: 'Minnesota Companion Rabbit Society', url: '@mn_companion_rabbit', src: 'IG comment' },
+  { label: 'Rabbit Rescue of MN', url: '@rabbitrescueofmn', src: 'IG comment' },
+];
+const rescueKey = (raw) => raw.toLowerCase().replace(/\(.*?\)/g, ' ').replace(/^the\s+/, '').replace(/\bmn\b/g, 'minnesota').replace(/[^a-z0-9]+/g, ' ').replace(/\b(rabbit|bunny|rescue|sanctuary|society|inc|org|the|of)\b/g, '').replace(/\s+/g, ' ').trim() || raw.toLowerCase();
 function suggestions() {
   const m = new Map();
   PEOPLE.forEach((p) => {
     const raw = (p.first.rescue || '').trim(); if (!raw || /^(n\/?a|none|no|idk|-)$/i.test(raw)) return;
-    const k = raw.toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').replace(/\b(rabbit|bunny|rescue|sanctuary|inc|org|the)\b/g, '').replace(/\s+/g, ' ').trim() || raw.toLowerCase();
+    const k = rescueKey(raw);
     const cur = m.get(k) || { label: raw, n: 0 }; cur.n++; if (/[A-Z]/.test(raw) && !/[A-Z]/.test(cur.label)) cur.label = raw; m.set(k, cur);
+  });
+  [...COMMENT_RESCUES, ...(S.extraSugg || [])].forEach((x) => {
+    const k = rescueKey(x.label), cur = m.get(k);
+    if (cur) { cur.n++; cur.label = x.label; cur.url = cur.url || x.url; cur.src = cur.src || x.src; }
+    else m.set(k, { label: x.label, n: 1, url: x.url || '', src: x.src || 'IG comment' });
   });
   return [...m.values()].sort((a, b) => b.n - a.n);
 }
@@ -853,7 +867,11 @@ $('tplCopy').onclick = async () => { try { await navigator.clipboard.writeText(t
 $('q').oninput = renderEntries; $('fFilter').onchange = renderEntries;
 $('sales').value = S.sales;
 $('sales').oninput = () => { S.sales = $('sales').value; save(); renderRescues(); };
-$('resRows').addEventListener('input', (e) => { const el = e.target; if (el.dataset.r == null) return; S.rescues[+el.dataset.r][el.dataset.k] = el.value; save(); if (el.dataset.k === 'status') renderOverview(); });
+$('resRows').addEventListener('input', (e) => { const el = e.target; if (el.dataset.r == null) return; const r = S.rescues[+el.dataset.r]; r[el.dataset.k] = el.value;
+  if (el.dataset.k === 'name' && !r.url) { const hit = suggestions().find((x) => x.label === el.value && x.url); if (hit) { r.url = hit.url; const u = document.querySelector(`#resRows [data-r="${el.dataset.r}"][data-k="url"]`); if (u) u.value = hit.url; } }
+  save(); if (el.dataset.k === 'status') renderOverview(); });
+$('addSugg').onsubmit = (e) => { e.preventDefault(); const label = $('sgName').value.trim(); if (!label) return;
+  S.extraSugg = [...(S.extraSugg || []), { label, url: $('sgUrl').value.trim(), src: 'IG comment' }]; save(); $('sgName').value = ''; $('sgUrl').value = ''; renderAll(); };
 $('resRows').addEventListener('change', () => renderOverview());
 
 async function loadFile(f) {
