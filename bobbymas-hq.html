@@ -150,6 +150,11 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
 .days12 button.done{background:var(--green-soft);border-color:#bcd8c6}
 .days12 button.live{background:var(--gold-soft);border-color:#f0dca0}
 .days12 button[aria-pressed=true]{outline:2.5px solid var(--red);outline-offset:1px}
+.rc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 16px;margin:10px 0 14px;padding:0;list-style:none}
+.rc-list label{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}
+.rc-list input{margin-top:3px}
+.rc-pick{font:800 clamp(22px,3vw,30px)/1.15 "Bricolage Grotesque",system-ui,sans-serif;color:var(--green);margin:4px 0 6px}
+.rc-pick.rolling{color:var(--soft)}
 .stage{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
 @media (max-width:900px){.stage{grid-template-columns:1fr}}
 .drum{background:var(--green);color:#fff;border-radius:var(--r);padding:28px;min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;position:relative;overflow:hidden}
@@ -276,6 +281,10 @@ details.how li{margin:4px 0}
         <ul class="steps" id="wSteps"></ul>
       </div>
     </div>
+  </div>
+  <div class="card" id="rescueCard" style="margin-top:16px">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0" id="rcTitle">Today's rescue</h3><span id="rcPill"></span></div>
+    <div id="rcBody"></div>
   </div>
   <div class="card" id="claimCard" style="margin-top:16px">
     <h3>Their prize</h3>
@@ -407,7 +416,7 @@ const DISPOSABLE = /@(mailinator|guerrillamail|10minutemail|tempmail|temp-mail|y
 
 // ---------- state ----------
 const KEY = 'bobbymas-hq-v1';
-const blank = () => ({ entries: [], buyers: [], loadedAt: null, fileName: '', days: Array.from({ length: 12 }, () => ({ draws: [] })), rescues: Array.from({ length: 12 }, () => ({ name: '', url: '', pay: '', status: 'none', receipt: '' })), sales: '', dq: {}, rec: false, extraSugg: [] });
+const blank = () => ({ entries: [], buyers: [], loadedAt: null, fileName: '', days: Array.from({ length: 12 }, () => ({ draws: [] })), rescues: Array.from({ length: 12 }, () => ({ name: '', url: '', pay: '', status: 'none', receipt: '' })), sales: '', dq: {}, rec: false, extraSugg: [], rescueOk: {}, rescueDraws: {} });
 let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = blank(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Couldn’t save in this browser. Save a backup.'); } };
@@ -638,6 +647,7 @@ const COMMENT_RESCUES = [
   { label: 'Happy Hops (San Antonio, TX)', url: 'happyhops.org', src: 'you' },
   { label: 'Minnesota Companion Rabbit Society', url: '@mn_companion_rabbit', src: 'IG comment' },
   { label: 'Rabbit Rescue of MN', url: '@rabbitrescueofmn', src: 'IG comment' },
+  { label: 'Houston Rabbit Resource', url: '@houstonrabbitresource', src: 'you' },
 ];
 const rescueKey = (raw) => raw.toLowerCase().replace(/\(.*?\)/g, ' ').replace(/^the\s+/, '').replace(/\bmn\b/g, 'minnesota').replace(/[^a-z0-9]+/g, ' ').replace(/\b(rabbit|bunny|rescue|sanctuary|society|inc|org|the|of)\b/g, '').replace(/\s+/g, ' ').trim() || raw.toLowerCase();
 function suggestions() {
@@ -686,6 +696,7 @@ function renderDays() {
 }
 function renderDraw() {
   renderDays();
+  renderRescueDraw();
   const d = VIEWDAY, a = activeDraw(d), pool = poolFor(d);
   $('dDay').textContent = `DAY ${d} · ${dayLabel(d).toUpperCase()} · 3PM ET`;
   const early = Date.now() < drawTime(d).getTime();
@@ -769,6 +780,79 @@ $('reelSample').onclick = () => {
   const fake = ['@bunnylover22', '@hopsandhay', '@lop.ears', '@carrotqueen', '@binky.time', '@fluffbutt', '@thumper_fan', '@bun.mom', '@nosewiggle', '@loafszn', '@hayday.bun', '@twitchy.nose'];
   BobbyReel.open({ day: d, total: poolFor(d).length || 128, names: fake.map(maskHandle), winner: '@your_winner', rescue: (S.rescues[d - 1] || {}).name || '', sample: true });
 };
+// ---------- today's rescue: drawn at random from the rescues you tick, or typed in on the Rescues tab ----------
+let rcRolling = false;
+function rescueCands(d) {
+  const taken = new Set(S.rescues.map((r, i) => (i !== d - 1 && r.name ? rescueKey(r.name) : null)).filter(Boolean));
+  return suggestions().filter((x) => !taken.has(rescueKey(x.label)));
+}
+const rcOn = (x) => { const k = rescueKey(x.label); return k in S.rescueOk ? S.rescueOk[k] : x.src === 'you' || x.src === 'IG comment' || (S.extraSugg || []).some((e) => rescueKey(e.label) === k); };
+function renderRescueDraw() {
+  if (rcRolling) return;
+  const d = VIEWDAY, r = S.rescues[d - 1], drawn = (S.rescueDraws || {})[d];
+  $('rcTitle').textContent = `Day ${d} rescue`;
+  if (r.name) {
+    $('rcPill').innerHTML = `<span class="pill p-claim">${drawn ? 'Drawn' : 'Picked'}</span>`;
+    $('rcBody').innerHTML = `<div class="rc-pick">${esc(r.name)}</div>
+      <p class="small muted" style="margin:0 0 12px">${r.url ? esc(r.url) + ' · ' : ''}${drawn ? `Drawn ${esc(fmtET(new Date(drawn.at), { hour: 'numeric', minute: '2-digit' }))} ET from ${drawn.pool.length} rescues.` : 'Picked by you.'}</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" id="rcVideo">Make the rescue video</button><button class="btn sm" id="rcUndo">${drawn ? 'Undo this draw' : 'Clear'}</button></div>`;
+    $('rcVideo').onclick = () => rescueVideo(false);
+    $('rcUndo').onclick = () => {
+      if (!confirm(`Clear ${r.name} as the day ${d} rescue?${drawn ? ' Only do this if the draw was a test.' : ''}`)) return;
+      r.name = ''; r.url = ''; if (r.status === 'picked') r.status = 'none'; delete S.rescueDraws[d]; save(); renderAll();
+    };
+    return;
+  }
+  const c = rescueCands(d);
+  $('rcPill').innerHTML = '';
+  if (!c.length) { $('rcBody').innerHTML = '<p class="muted" style="margin:0">No rescues to draw from yet. Type one in on the Rescues &amp; money tab.</p>'; return; }
+  const n = c.filter(rcOn).length;
+  $('rcBody').innerHTML = `<p class="small muted" style="margin:0">Tick the rescues that can be drawn. Leave out anything that isn't a real rabbit rescue you'd pay. Rescues already given a day are left out.</p>
+    <ul class="rc-list">${c.map((x) => `<li><label><input type="checkbox" data-rk="${esc(rescueKey(x.label))}" ${rcOn(x) ? 'checked' : ''}><span>${esc(x.label)}<br><span class="small muted">${x.url ? esc(x.url) + ' · ' : ''}${x.src ? esc(x.src) : `${x.n} ${x.n === 1 ? 'entry' : 'entries'}`}</span></span></label></li>`).join('')}</ul>
+    <div class="rc-pick hidden" id="rcRoll"></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><input class="in" id="rcOwn" list="sugg" placeholder="Or type the rescue you picked" style="max-width:320px"><button class="btn sm" id="rcSet">Use this one</button></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" id="rcDraw" ${n ? '' : 'disabled'}>Draw today's rescue${n ? ` (from ${n})` : ''}</button><button class="btn sm" id="rcSample" ${n ? '' : 'disabled'}>Preview video (sample)</button></div>`;
+  $('rcBody').querySelectorAll('[data-rk]').forEach((el) => el.onchange = () => { S.rescueOk[el.dataset.rk] = el.checked; save(); renderRescueDraw(); });
+  $('rcDraw').onclick = rescueDraw;
+  $('rcSet').onclick = () => {
+    const v = $('rcOwn').value.trim(); if (!v) return;
+    const r = S.rescues[d - 1], m = suggestions().find((x) => rescueKey(x.label) === rescueKey(v));
+    r.name = m ? m.label : v; r.url = r.url || (m && m.url) || ''; if (r.status === 'none') r.status = 'picked';
+    save(); renderAll(); toast(`Day ${d} rescue: ${r.name}`);
+  };
+  $('rcSample').onclick = () => rescueVideo(true);
+}
+function rescueDraw() {
+  const d = VIEWDAY, pool = rescueCands(d).filter(rcOn);
+  if (!pool.length || rcRolling || S.rescues[d - 1].name) return;
+  if (Date.now() < drawTime(d).getTime() && !confirm(`Day ${d} is ${dayLabel(d)}. Draw its rescue now anyway?`)) return;
+  const w = pool[randInt(pool.length)];
+  const finish = () => {
+    rcRolling = false;
+    const r = S.rescues[d - 1]; r.name = w.label; r.url = r.url || w.url || ''; if (r.status === 'none') r.status = 'picked';
+    S.rescueDraws = S.rescueDraws || {}; S.rescueDraws[d] = { at: Date.now(), pool: pool.map((x) => x.label) };
+    save(); renderAll(); toast(`Day ${d} rescue: ${w.label}`);
+  };
+  if (pool.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
+  rcRolling = true; $('rcDraw').disabled = true;
+  const el = $('rcRoll'); el.classList.remove('hidden'); el.classList.add('rolling');
+  let i = randInt(pool.length), delay = 60;
+  const spin = () => { el.textContent = pool[(i += 1) % pool.length].label; delay *= 1.09; if (delay < 420) setTimeout(spin, delay); else finish(); };
+  spin();
+}
+function rescueVideo(sample) {
+  if (!window.BobbyReel) return;
+  const d = VIEWDAY, r = S.rescues[d - 1], drawn = (S.rescueDraws || {})[d];
+  const pool = drawn ? drawn.pool : rescueCands(d).filter(rcOn).map((x) => x.label);
+  if (sample) {
+    const p = pool.length ? pool : ['Rabbit rescue'];
+    return BobbyReel.open({ mode: 'rescue', day: d, total: p.length, names: p, winner: 'Rescue Name Here', handle: '@their_handle', sample: true });
+  }
+  if (!r.name) return;
+  const others = pool.filter((x) => rescueKey(x) !== rescueKey(r.name));
+  const reel = others.length ? others : rescueCands(d).map((x) => x.label).filter((x) => rescueKey(x) !== rescueKey(r.name));
+  BobbyReel.open({ mode: 'rescue', drawn: !!drawn, day: d, total: drawn ? pool.length : 12, names: reel.length ? reel : [r.name], winner: r.name, handle: r.url || '', sample: false });
+}
 function act(kind) {
   const d = VIEWDAY, a = activeDraw(d); if (!a) return;
   if (kind === 'verify') a.verified = !a.verified;
