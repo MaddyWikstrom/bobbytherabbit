@@ -73,8 +73,9 @@
       // Bobby peeking from the bottom the whole time
       if (imgs.bobby) {
         const pop = easeOutBack(seg(t, .3, 1.1)), jump = t > 9.2 ? Math.abs(Math.sin((t - 9.2) * 5)) * 40 * Math.max(0, 1 - (t - 9.2) / 3) : 0;
-        const bw = 560, bh = bw * imgs.bobby.height / imgs.bobby.width;
-        ctx.drawImage(imgs.bobby, W / 2 - bw / 2, H - bh * .62 * pop + 40 - jump, bw, bh);
+        // tucked into the bottom-right corner (the photo is cut off on his right), looking up at the text
+        const bw = 640, bh = bw * imgs.bobby.height / imgs.bobby.width;
+        ctx.drawImage(imgs.bobby, W - bw + 14, H - bh * .64 * pop + 30 - jump, bw, bh);
       }
 
       // ---- 2. reel (3.2 - 9.0s) ----
@@ -163,7 +164,7 @@
 
   async function open(o) {
     await Promise.all([document.fonts.load(`800 100px "Bricolage Grotesque"`), document.fonts.load(`700 40px "Inter Tight"`), document.fonts.load(`800 40px "Inter Tight"`)]).catch(() => {});
-    const [bobby, cookie] = await Promise.all([img('/assets/bobby/real-face.webp'), img('/assets/cookie.png')]);
+    const [bobby, cookie] = await Promise.all([img('/assets/bobby/bobby-lookup.webp'), img('/assets/cookie.png')]);
     const draw = makeScene(o, { bobby, cookie });
 
     const wrap = document.createElement('div');
