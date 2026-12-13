@@ -647,7 +647,7 @@ const COMMENT_RESCUES = [
   { label: 'Happy Hops (San Antonio, TX)', url: 'happyhops.org', src: 'you' },
   { label: 'Minnesota Companion Rabbit Society', url: '@mn_companion_rabbit', src: 'IG comment' },
   { label: 'Rabbit Rescue of MN', url: '@rabbitrescueofmn', src: 'IG comment' },
-  { label: 'Houston Rabbit Resource', url: '', src: 'you' },
+  { label: 'Houston Rabbit Resource', url: '@houstonrabbitresource', src: 'you' },
 ];
 const rescueKey = (raw) => raw.toLowerCase().replace(/\(.*?\)/g, ' ').replace(/^the\s+/, '').replace(/\bmn\b/g, 'minnesota').replace(/[^a-z0-9]+/g, ' ').replace(/\b(rabbit|bunny|rescue|sanctuary|society|inc|org|the|of)\b/g, '').replace(/\s+/g, ' ').trim() || raw.toLowerCase();
 function suggestions() {
