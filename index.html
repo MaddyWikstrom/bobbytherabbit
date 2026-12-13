@@ -20,10 +20,27 @@
 <header class="nav">
   <a class="brand" href="/" aria-label="Bungi x Bobby, home"><span class="mark" aria-hidden="true"></span><span>bungi<span class="x">×</span>bobby</span></a>
   <nav class="links" aria-label="Main">
-    <a href="/products.html" data-c="all">Shop all</a><a href="/products.html?c=hoodies" data-c="hoodies">Hoodies</a><a href="/products.html?c=sweatshirts" data-c="sweatshirts">Sweatshirts</a><a href="/products.html?c=tees" data-c="tees">Tees</a><a href="/products.html?c=joggers" data-c="joggers">Joggers</a><a href="/products.html?c=beanies" data-c="beanies">Beanies</a><span class="sep" aria-hidden="true"></span><a href="/bobbyz-wrld.html" data-p="game">Bobbyz Wrld</a><a href="/about.html" data-p="about">About</a>
+    <a href="/products.html" data-c="all">Shop all</a><a href="/products.html?c=hoodies" data-c="hoodies">Hoodies</a><a href="/products.html?c=sweatshirts" data-c="sweatshirts">Sweatshirts</a><a href="/products.html?c=tees" data-c="tees">Tees</a><a href="/products.html?c=joggers" data-c="joggers">Joggers</a><a href="/products.html?c=beanies" data-c="beanies">Beanies</a><span class="sep" aria-hidden="true"></span><a href="/bobbymas.html" data-p="bobbymas">Bobbymas</a><a href="/bobbyz-wrld.html" data-p="game">Bobbyz Wrld</a><a href="/about.html" data-p="about">About</a>
   </nav>
   <a class="bag" href="/cart.html">Bag<b data-bag-count>0</b></a>
 </header>
+<a class="bmas" id="bmas" href="/bobbymas.html" hidden>
+  <span class="bmas-t"><b>The 12 Days of Bobbymas</b><span class="bmas-d"> · one winner a day, Dec 13 to 24</span></span>
+  <span class="bmas-go">Enter free<span aria-hidden="true"> →</span></span>
+</a>
+<style>
+.bmas{position:fixed;z-index:49;top:66px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:18px;height:44px;padding:0 var(--pad);background:#c41f37;color:#fff;font:600 15px/1 var(--body);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.bmas[hidden]{display:none}
+body.has-bmas .world{margin-top:44px}
+.bmas b{font:800 16px/1 var(--display);letter-spacing:-.01em}
+.bmas-go{display:inline-flex;align-items:center;height:28px;padding:0 13px;border-radius:999px;background:#f5c451;color:#5c0816;font:800 14px/1 var(--display);white-space:nowrap;transition:background .2s}
+.bmas:hover .bmas-go{background:#fff}
+@media (max-width:900px){.bmas{top:58px;justify-content:space-between;gap:10px;font-size:14px}.bmas-d{display:none}.bmas b{font-size:15px}}
+</style>
+<script>
+// homepage strip for the giveaway; it hides itself once entries close (Dec 24, 2:59pm ET)
+if (Date.now() < Date.UTC(2026, 11, 24, 19, 59)) { document.getElementById('bmas').hidden = false; document.body.classList.add('has-bmas'); }
+</script>
 <main>
   <div class="world">
     <div class="pin"><div class="bob"><canvas id="scene" role="img" aria-label="Bobby the rabbit, drawn in text characters. He turns to follow your pointer."></canvas></div></div>
