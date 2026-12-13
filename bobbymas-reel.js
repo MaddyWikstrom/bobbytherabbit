@@ -67,7 +67,7 @@
         ctx.fillStyle = C.cream; ctx.font = `800 150px ${FONT}`;
         ctx.fillText(Math.round(easeOut(cIn) * total).toLocaleString(), W / 2, 1120);
         ctx.fillStyle = C.soft; ctx.font = `600 50px ${BODY}`;
-        ctx.fillText(total === 1 ? 'person in today\u2019s draw' : 'people in today\u2019s draw', W / 2, 1195);
+        ctx.fillText(o.mode === 'rescue' ? (!o.drawn ? 'rescues, one a day' : total === 1 ? 'rescue in today\u2019s draw' : 'rescues in today\u2019s draw') : (total === 1 ? 'person in today\u2019s draw' : 'people in today\u2019s draw'), W / 2, 1195);
         ctx.restore();
       }
       // Bobby peeking from the bottom the whole time
@@ -86,7 +86,7 @@
         const cx = W / 2, cy = 860, rowH = 150, bw = 900, bh = 620;
         ctx.save(); ctx.globalAlpha = a;
         ctx.textAlign = 'center'; ctx.fillStyle = C.gold; ctx.font = `800 52px ${BODY}`; ctx.letterSpacing = '8px';
-        ctx.fillText(p < 1 ? 'DRAWING\u2026' : 'TODAY\u2019S WINNER', cx, cy - bh / 2 - 60); ctx.letterSpacing = '0px';
+        ctx.fillText(p < 1 ? (o.mode === 'rescue' && !o.drawn ? 'TODAY\u2019S RESCUE IS\u2026' : 'DRAWING\u2026') : (o.mode === 'rescue' ? 'TODAY\u2019S RESCUE' : 'TODAY\u2019S WINNER'), cx, cy - bh / 2 - 60); ctx.letterSpacing = '0px';
         ctx.fillStyle = 'rgba(3,23,15,.72)'; pill(ctx, cx - bw / 2, cy - bh / 2, bw, bh, 48); ctx.fill();
         ctx.strokeStyle = C.goldD; ctx.lineWidth = 6; ctx.stroke();
         ctx.save(); pill(ctx, cx - bw / 2, cy - bh / 2, bw, bh, 48); ctx.clip();
@@ -126,14 +126,29 @@
         if (t > 9.0) {
           ctx.save(); ctx.translate(W / 2, 820); ctx.scale(r, r); ctx.textAlign = 'center';
           // ribbon
-          ctx.fillStyle = C.red; pill(ctx, -300, -330, 600, 110, 55); ctx.fill(); ctx.strokeStyle = C.gold; ctx.lineWidth = 6; ctx.stroke();
-          ctx.fillStyle = C.cream; ctx.font = `800 64px ${BODY}`; ctx.letterSpacing = '12px'; ctx.fillText('WINNER', 6, -252); ctx.letterSpacing = '0px';
-          const s = fitText(ctx, o.winner, FONT, 960, 150); ctx.font = `800 ${s}px ${FONT}`;
-          ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowOffsetY = 10; ctx.fillStyle = C.gold; ctx.fillText(o.winner, 0, 0); ctx.shadowColor = 'transparent';
-          ctx.fillStyle = C.cream; ctx.font = `700 56px ${BODY}`; ctx.fillText('Check your DMs \uD83C\uDF81', 0, 110);
-          ctx.fillStyle = C.soft; ctx.font = `600 44px ${BODY}`;
-          ctx.fillText(`Day ${o.day} of 12 \u00B7 any piece + mystery item ${String(o.day).padStart(2, '0')}/12`, 0, 190);
-          if (o.rescue) { ctx.fillStyle = C.gold; ctx.font = `700 44px ${BODY}`; ctx.fillText(`Today\u2019s rescue: ${o.rescue}`, 0, 262); }
+          const resc = o.mode === 'rescue', rw = resc ? 820 : 600;
+          ctx.fillStyle = C.red; pill(ctx, -rw / 2, -330, rw, 110, 55); ctx.fill(); ctx.strokeStyle = C.gold; ctx.lineWidth = 6; ctx.stroke();
+          ctx.fillStyle = C.cream; ctx.font = `800 ${resc ? 54 : 64}px ${BODY}`; ctx.letterSpacing = resc ? '9px' : '12px'; ctx.fillText(resc ? 'TODAY\u2019S RESCUE' : 'WINNER', 6, resc ? -256 : -252); ctx.letterSpacing = '0px';
+          // name: one line if it fits big enough, otherwise two
+          let lines = [o.winner], s = fitText(ctx, o.winner, FONT, 960, 150);
+          if (s < 104 && o.winner.includes(' ')) {
+            const wds = o.winner.split(' '); let best = null;
+            for (let i = 1; i < wds.length; i++) { const L = [wds.slice(0, i).join(' '), wds.slice(i).join(' ')]; const sz = Math.min(...L.map((x) => fitText(ctx, x, FONT, 960, 130))); if (!best || sz > best[1]) best = [L, sz]; }
+            if (best[1] > s) { lines = best[0]; s = best[1]; }
+          }
+          ctx.font = `800 ${s}px ${FONT}`; const lh = s * 1.02, y0 = -(lines.length - 1) * lh / 2 - (lines.length - 1) * 20;
+          ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowOffsetY = 10; ctx.fillStyle = C.gold; lines.forEach((ln, i) => ctx.fillText(ln, 0, y0 + i * lh)); ctx.shadowColor = 'transparent';
+          const below = y0 + (lines.length - 1) * lh;
+          if (resc) {
+            ctx.fillStyle = C.cream; ctx.font = `700 54px ${BODY}`; ctx.fillText('gets today\u2019s Bobbymas donation', 0, below + 110);
+            ctx.fillStyle = C.soft; ctx.font = `600 42px ${BODY}`; ctx.fillText('$50 + a share of 10% of merch sales', 0, below + 186);
+            if (o.handle) { ctx.fillStyle = C.gold; ctx.font = `700 46px ${BODY}`; ctx.fillText(o.handle, 0, below + 258); }
+          } else {
+            ctx.fillStyle = C.cream; ctx.font = `700 56px ${BODY}`; ctx.fillText('Check your DMs \uD83C\uDF81', 0, 110);
+            ctx.fillStyle = C.soft; ctx.font = `600 44px ${BODY}`;
+            ctx.fillText(`Day ${o.day} of 12 \u00B7 any piece + mystery item ${String(o.day).padStart(2, '0')}/12`, 0, 190);
+            if (o.rescue) { ctx.fillStyle = C.gold; ctx.font = `700 44px ${BODY}`; ctx.fillText(`Today\u2019s rescue: ${o.rescue}`, 0, 262); }
+          }
           ctx.restore();
         }
         // footer
@@ -142,7 +157,7 @@
           ctx.save(); ctx.globalAlpha = fIn; ctx.textAlign = 'center';
           ctx.fillStyle = 'rgba(3,23,15,.8)'; pill(ctx, 90, 1250, W - 180, 150, 40); ctx.fill();
           ctx.fillStyle = C.cream; ctx.font = `700 50px ${BODY}`;
-          ctx.fillText(o.day < 12 ? 'Next draw tomorrow, 3pm ET' : 'That\u2019s all 12. Thank you!', W / 2, 1316);
+          ctx.fillText(o.day < 12 ? (o.mode === 'rescue' ? 'Next rescue tomorrow, 3pm ET' : 'Next draw tomorrow, 3pm ET') : 'That\u2019s all 12. Thank you!', W / 2, 1316);
           ctx.fillStyle = C.gold; ctx.font = `700 44px ${BODY}`;
           ctx.fillText(o.day < 12 ? 'Enter free at bobbytherabbit.com' : 'bobbytherabbit.com', W / 2, 1374);
           ctx.restore();
@@ -172,8 +187,8 @@
     wrap.innerHTML = `<div class="reel-box">
       <canvas width="${W}" height="${H}"></canvas>
       <div class="reel-side">
-        <h3>${o.sample ? 'Preview (sample names)' : `Day ${o.day} reveal video`}</h3>
-        <p class="small muted">${o.sample ? 'Made-up names, nobody is drawn. Draw for real at 3pm and this button makes the real one.' : 'Uses the winner HQ already drew. Other names in the reel are partly hidden.'}</p>
+        <h3>${o.sample ? 'Preview (sample names)' : `Day ${o.day} ${o.mode === 'rescue' ? 'rescue' : 'reveal'} video`}</h3>
+        <p class="small muted">${o.sample ? 'Made-up names, nobody is drawn. Draw for real at 3pm and this button makes the real one.' : (o.mode === 'rescue' ? 'Reveals the rescue saved for this day. The reel scrolls through the other rescues in the draw.' : 'Uses the winner HQ already drew. Other names in the reel are partly hidden.')}</p>
         <div class="row" style="gap:8px;flex-wrap:wrap">
           <button class="btn" data-k="play">Play</button>
           <button class="btn pri" data-k="rec">Record &amp; download</button>
@@ -197,7 +212,7 @@
       rec.onstop = () => {
         const ext = type.startsWith('video/mp4') ? 'mp4' : 'webm', blob = new Blob(chunks, { type: type.split(';')[0] });
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-        a.download = `bobbymas-day${String(o.day).padStart(2, '0')}-${o.sample ? 'sample' : 'winner'}.${ext}`; a.click();
+        a.download = `bobbymas-day${String(o.day).padStart(2, '0')}-${o.mode === 'rescue' ? 'rescue' : 'winner'}${o.sample ? '-sample' : ''}.${ext}`; a.click();
         msg.textContent = ext === 'mp4' ? 'Saved an MP4. Ready for Instagram.' : 'Saved a WebM (this browser can\u2019t make MP4). Instagram needs MP4: open it in Chrome or Safari and record again, or convert it.';
       };
       rec.start(); msg.textContent = 'Recording\u2026 keep this tab open until it finishes.'; play();
