@@ -68,7 +68,10 @@ function shopify() {
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.errors) {
       const msg = JSON.stringify(j.errors || r.status);
-      throw new Error(/access|scope|denied|403/i.test(msg) ? 'The Shopify app needs the read_orders permission.' : 'Shopify error: ' + msg.slice(0, 160));
+      const said = (Array.isArray(j.errors) ? j.errors.map((e) => e.message).join(' ') : msg).slice(0, 200);
+      if (/protected customer data|not approved to access/i.test(msg)) throw new Error('The Shopify app needs access to protected customer data (name, email, address). Shopify said: ' + said);
+      if (/scope|read_orders/i.test(msg)) throw new Error('The Shopify app needs the read_orders permission. Shopify said: ' + said);
+      throw new Error('Shopify error: ' + said);
     }
     return j.data;
   };
