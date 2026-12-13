@@ -28,9 +28,11 @@
   function makeScene(o, imgs) {
     const total = o.total || o.names.length;
     // reel: random names, then the winner in the slot it stops on
-    const REEL = 46, names = o.names.length ? o.names : ['@bobby'];
-    const strip = Array.from({ length: REEL }, (_, i) => names[Math.floor(rnd(i + o.day * 31) * names.length)]);
-    strip[REEL - 3] = o.winner;
+    // reel: every other name once, in a shuffled order, then round again; the winner sits in the slot it stops on
+    const REEL = 46, W0 = REEL - 3;
+    let names = [...new Set(o.names)].filter((x) => x !== o.winner); if (!names.length) names = [o.winner];
+    for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(rnd(i + o.day * 31) * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
+    const strip = Array.from({ length: REEL }, (_, i) => (i === W0 ? o.winner : names[(i < W0 ? i : i - 1) % names.length]));
     const confetti = Array.from({ length: 140 }, (_, i) => ({
       x: W / 2 + (rnd(i) - .5) * 160, vx: (rnd(i + 9) - .5) * 1500, vy: -900 - rnd(i + 3) * 1300,
       rot: rnd(i + 5) * 6, vr: (rnd(i + 7) - .5) * 14, c: [C.red, C.gold, C.cream, '#2fae6b', C.goldD][i % 5], w: 14 + rnd(i + 2) * 18, cookie: i % 9 === 0,
