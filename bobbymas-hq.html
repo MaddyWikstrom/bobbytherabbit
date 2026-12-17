@@ -163,6 +163,9 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
 .drum .who.rolling{color:#cfe3d8}
 .drum .meta{font:500 14px var(--body);color:#cfe3d8;max-width:46ch}
 .drum .pool{font:600 13px var(--body);color:#cfe3d8}
+.drum .multi{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);font:600 13px var(--body);color:#cfe3d8}
+.drum .multi .mlab{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:12px;margin-bottom:8px}
+.drum .multi select.in{width:auto;padding:4px 8px;font-size:13px}
 .wcard dl{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:0 0 16px}
 .wcard dt{color:var(--soft);font-size:13px;font-weight:600;padding-top:2px}
 .wcard dd{margin:0;word-break:break-word}
@@ -271,6 +274,11 @@ details.how li{margin:4px 0}
       <button class="btn pri big" id="drawBtn">Draw the winner</button>
       <div class="row" style="gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="btn" id="reelBtn">Make the reveal video</button><button class="btn sm" id="reelSample">Preview video (sample names)</button></div>
       <div class="pool" id="dPool"></div>
+      <div class="multi" id="multiRow">
+        <div class="mlab">Several days in one video</div>
+        <div class="row" style="gap:6px;justify-content:center"><label for="mFrom">Days</label><select class="in" id="mFrom"></select><label for="mTo">to</label><select class="in" id="mTo"></select></div>
+        <div class="row" style="gap:8px;justify-content:center;margin-top:8px"><button class="btn sm" id="mWin">Winners video</button><button class="btn sm" id="mResc">Rescues video</button><button class="btn sm" id="mSample">Preview (sample names)</button></div>
+      </div>
     </div>
     <div class="card wcard" id="wcard">
       <div class="empty" id="wEmpty"><b>No winner yet</b>Draw one and their details show up here.</div>
@@ -706,6 +714,7 @@ function renderDraw() {
   }
   $('drawBtn').classList.toggle('hidden', !!a);
   $('reelBtn').classList.toggle('hidden', !a);
+  renderMulti();
   $('drawBtn').disabled = !pool.length || rolling;
   $('drawBtn').textContent = S.days[d - 1].draws.length ? 'Draw again' : 'Draw the winner';
   $('dPool').textContent = a ? '' : pool.length ? `${pool.length.toLocaleString()} ${pool.length === 1 ? 'person' : 'people'} in the draw · 1 entry each` : (PEOPLE.length ? 'Nobody eligible entered before the cutoff.' : 'Load entries first (Data tab).');
@@ -779,6 +788,53 @@ $('reelSample').onclick = () => {
   if (!window.BobbyReel) return; const d = VIEWDAY;
   const fake = ['@bunnylover22', '@hopsandhay', '@lop.ears', '@carrotqueen', '@binky.time', '@fluffbutt', '@thumper_fan', '@bun.mom', '@nosewiggle', '@loafszn', '@hayday.bun', '@twitchy.nose'];
   BobbyReel.open({ day: d, total: poolFor(d).length || 128, names: fake.map(maskHandle), winner: '@your_winner', rescue: (S.rescues[d - 1] || {}).name || '', sample: true });
+};
+// ---------- several days in one video (for catching up after a pause) ----------
+function multiRange() {
+  const a = +$('mFrom').value, b = +$('mTo').value;
+  return Array.from({ length: Math.abs(b - a) + 1 }, (_, i) => Math.min(a, b) + i);
+}
+// follows the day tab you're on (that day and the two before it) until you pick a range yourself
+let multiPicked = false;
+function renderMulti() {
+  if (!$('mFrom').options.length) {
+    const opts = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+    $('mFrom').innerHTML = opts; $('mTo').innerHTML = opts;
+    $('mFrom').onchange = $('mTo').onchange = () => { multiPicked = true; };
+  }
+  if (!multiPicked) { $('mFrom').value = Math.max(1, VIEWDAY - 2); $('mTo').value = VIEWDAY; }
+}
+const needToast = (what, days) => toast(`${what} for Day${days.length > 1 ? 's' : ''} ${days.join(', ')} first`);
+$('mWin').onclick = () => {
+  if (!window.BobbyReel) return; const days = multiRange();
+  const missing = days.filter((d) => !activeDraw(d) || !BYKEY.get(activeDraw(d).key));
+  if (missing.length) return needToast('Draw the winner', missing);
+  const picks = days.map((d) => {
+    const a = activeDraw(d), p = BYKEY.get(a.key);
+    const others = poolFor(d).filter((x) => x.key !== p.key).map((x) => maskHandle(reelName(x)));
+    return { day: d, winner: reelName(p), names: others.length ? others : [maskHandle(reelName(p))] };
+  });
+  BobbyReel.open({ picks, total: activeDraw(days[0]).pool, sample: false });
+};
+$('mResc').onclick = () => {
+  if (!window.BobbyReel) return; const days = multiRange();
+  const missing = days.filter((d) => !S.rescues[d - 1].name);
+  if (missing.length) return needToast('Pick the rescue', missing);
+  const all = suggestions().map((x) => x.label);
+  const picks = days.map((d) => {
+    const r = S.rescues[d - 1], drawn = (S.rescueDraws || {})[d];
+    const pool = drawn ? drawn.pool : all;
+    const reel = pool.filter((x) => rescueKey(x) !== rescueKey(r.name));
+    return { day: d, winner: r.name, handle: r.url || '', names: reel.length ? reel : [r.name] };
+  });
+  const drawn = days.every((d) => (S.rescueDraws || {})[d]);
+  BobbyReel.open({ mode: 'rescue', drawn, picks, total: drawn ? S.rescueDraws[days[0]].pool.length : 12, sample: false });
+};
+$('mSample').onclick = () => {
+  if (!window.BobbyReel) return;
+  const fake = ['@bunnylover22', '@hopsandhay', '@lop.ears', '@carrotqueen', '@binky.time', '@fluffbutt', '@thumper_fan', '@bun.mom', '@nosewiggle', '@loafszn', '@hayday.bun', '@twitchy.nose'];
+  const picks = multiRange().map((d, i) => ({ day: d, winner: ['@your_winner', '@next_winner', '@third_winner'][i % 3], names: fake.map(maskHandle) }));
+  BobbyReel.open({ picks, total: poolFor(picks[0].day).length || 128, sample: true });
 };
 // ---------- today's rescue: drawn at random from the rescues you tick, or typed in on the Rescues tab ----------
 let rcRolling = false;
